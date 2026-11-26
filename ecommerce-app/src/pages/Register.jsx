@@ -1,0 +1,92 @@
+
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+function Register() {
+
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const result = register(name, email, password);
+
+    if (result.success) {
+      navigate('/');
+    } else {
+      setError(result.message);
+    }
+  };
+
+  return (
+    <div className="auth-container">
+
+      <div className="auth-card">
+
+        <h2>Create Account</h2>
+
+        <p>Join ShopEase today!</p>
+
+        <form onSubmit={handleSubmit}>
+
+          <label>Full Name</label>
+
+          <input
+            type="text"
+            placeholder="Enter your full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+
+          <label>Email Address</label>
+
+          <input
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <label>Password</label>
+
+          <input
+            type="password"
+            placeholder="Create password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={6}
+            required
+          />
+
+          {error && (
+            <p className="auth-error">{error}</p>
+          )}
+
+          <button type="submit">
+            Create Account
+          </button>
+
+        </form>
+
+        <p className="auth-footer">
+          Already have an account?
+
+          <Link to="/login"> Login</Link>
+        </p>
+
+      </div>
+
+    </div>
+  );
+}
+
+export default Register;

@@ -1,0 +1,128 @@
+// Shared product source for the whole storefront.
+// Demo products live here; seller products come from localStorage.
+
+export const PRODUCTS_KEY = 'shopease-products';
+
+export const CATEGORIES = [
+  'Electronics',
+  'Fashion',
+  'Accessories',
+  'Home & Living',
+  'Beauty',
+  'Sports'
+];
+
+export const PLACEHOLDER_IMAGE =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500">' +
+    '<rect width="100%" height="100%" fill="#f1f1f5"/>' +
+    '<text x="50%" y="50%" fill="#9a9aab" font-family="Arial" font-size="22" ' +
+    'text-anchor="middle" dominant-baseline="middle">No image</text></svg>'
+  );
+
+export const demoProducts = [
+  {
+    id: 1,
+    name: 'Wireless Headphones',
+    category: 'Electronics',
+    price: 2499,
+    oldPrice: 3999,
+    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700',
+    description: 'Experience premium sound quality with these stylish wireless headphones. Perfect for music, gaming and everyday use.',
+    seller: 'Tech World Store',
+    rating: 4.8
+  },
+  {
+    id: 2,
+    name: 'Premium Watch',
+    category: 'Accessories',
+    price: 1899,
+    oldPrice: 2999,
+    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700',
+    description: 'A premium stylish watch designed for everyday comfort and elegance.',
+    seller: 'Fashion Hub',
+    rating: 4.6
+  },
+  {
+    id: 3,
+    name: 'Sports Shoes',
+    category: 'Fashion',
+    price: 2999,
+    oldPrice: 4499,
+    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700',
+    description: 'Comfortable and stylish sports shoes for your daily activities.',
+    seller: 'Sports Zone',
+    rating: 4.9
+  },
+  {
+    id: 4,
+    name: 'Stylish Sunglasses',
+    category: 'Accessories',
+    price: 999,
+    oldPrice: 1599,
+    image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700',
+    description: 'Modern sunglasses with a stylish design for everyday fashion.',
+    seller: 'Fashion Hub',
+    rating: 4.7
+  },
+  {
+    id: 5,
+    name: 'Smart Camera',
+    category: 'Electronics',
+    price: 5999,
+    oldPrice: 7999,
+    image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=700',
+    description: 'Capture memorable moments with this modern digital camera.',
+    seller: 'Tech World Store',
+    rating: 4.8
+  },
+  {
+    id: 6,
+    name: 'Fashion Jacket',
+    category: 'Fashion',
+    price: 1999,
+    oldPrice: 2999,
+    image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=700',
+    description: 'A premium jacket designed for comfort and modern style.',
+    seller: 'Urban Fashion',
+    rating: 4.5
+  }
+];
+
+// Convert a product saved by AddProduct into the shared product shape.
+const normalizeSellerProduct = (product) => ({
+  id: product.id,
+  name: product.name,
+  category: product.category,
+  price: Number(product.price),
+  image: product.image,
+  description: product.description,
+  seller: product.storeName || product.sellerName || 'Marketplace Seller',
+  sellerId: product.sellerId,
+  stock: Number(product.stock),
+  rating: null,
+  createdAt: product.createdAt,
+  isSellerProduct: true
+});
+
+export const getSellerProducts = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+    return Array.isArray(saved) ? saved.map(normalizeSellerProduct) : [];
+  } catch {
+    return [];
+  }
+};
+
+export const getAllProducts = () => [...demoProducts, ...getSellerProducts()];
+
+export const getProductById = (id) =>
+  getAllProducts().find(product => String(product.id) === String(id));
+
+// Demo products have no stock field, so they are always available.
+export const isOutOfStock = (product) =>
+  product.stock !== undefined && product.stock <= 0;
+
+export const formatPrice = (value) =>
+  `₹${Number(value).toLocaleString('en-IN')}`;
