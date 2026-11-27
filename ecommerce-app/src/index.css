@@ -1564,3 +1564,514 @@ textarea:focus-visible {
   font-size: 13px;
   text-align: center;
 }
+
+
+/* ==========================================================
+   CHECKOUT, ORDERS AND STATUS BADGES
+   ========================================================== */
+
+/* Status badges */
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-placed {
+  background: #eeecff;
+  color: #5b4bea;
+}
+
+.status-shipped,
+.status-in-progress {
+  background: #fff3df;
+  color: #b06a00;
+}
+
+.status-delivered {
+  background: #e4f6ea;
+  color: #1b8a3e;
+}
+
+.status-cancelled {
+  background: #ffe9e9;
+  color: #c62828;
+}
+
+/* Checkout */
+
+.checkout-card {
+  background: white;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 25px;
+}
+
+.checkout-card h4 {
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.checkout-card label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 14px 0 6px;
+}
+
+.checkout-card input:not([type="radio"]) {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.checkout-card input:not([type="radio"]):focus {
+  border-color: #7568ff;
+}
+
+.checkout-card label.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  margin: 10px 0 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.payment-option.selected {
+  border-color: #7568ff;
+  background: #f6f5ff;
+}
+
+.payment-option.disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.payment-option span {
+  display: flex;
+  flex-direction: column;
+}
+
+.payment-option small {
+  color: #777;
+}
+
+.checkout-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.checkout-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.checkout-item h6 {
+  margin: 0 0 3px;
+  font-size: 14px;
+}
+
+.checkout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Order cards (customer) */
+
+.orders-message {
+  background: #f0eeff;
+  color: #5b4bea;
+  padding: 11px 15px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.order-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 3px 20px rgba(0,0,0,.03);
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+
+.order-card-header,
+.order-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+}
+
+.order-card-header {
+  background: #fafafc;
+  border-bottom: 1px solid #eee;
+}
+
+.order-card-header small,
+.order-card-footer small {
+  display: block;
+  color: #888;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 1px solid #f1f1f5;
+}
+
+.order-item img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.order-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-item-info h6 {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.order-item-info small {
+  color: #888;
+}
+
+.order-item-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.order-cancel-btn {
+  background: #ffe9e9;
+  color: #e53935;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.order-cancel-btn:hover {
+  background: #e53935;
+  color: white;
+}
+
+.order-card-footer p {
+  margin: 4px 0;
+  color: #555;
+  font-size: 14px;
+  max-width: 420px;
+}
+
+.order-total {
+  text-align: right;
+}
+
+.order-total strong {
+  display: block;
+  font-size: 18px;
+}
+
+/* Seller orders table */
+
+.seller-order-img {
+  width: 45px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.seller-order-address {
+  min-width: 220px;
+  font-size: 13px;
+}
+
+.seller-action-btn {
+  background: #7568ff;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.seller-action-btn:hover {
+  background: #594bea;
+}
+
+/* Order success */
+
+.order-success {
+  max-width: 620px;
+  margin: 20px auto;
+  text-align: center;
+  background: white;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  padding: 45px 30px;
+}
+
+.order-success-icon {
+  font-size: 64px;
+  color: #1b8a3e;
+  margin-bottom: 15px;
+}
+
+.order-success h2 {
+  font-weight: 800;
+}
+
+.order-success-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin: 28px 0;
+  padding: 22px;
+  background: #f8f8fc;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.order-success-details small,
+.order-success-address small {
+  display: block;
+  color: #888;
+}
+
+.order-success-details strong {
+  display: block;
+  word-break: break-all;
+}
+
+.order-success-address {
+  color: #555;
+  font-size: 14px;
+}
+
+.order-success-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+@media (max-width: 576px) {
+  .order-item {
+    flex-wrap: wrap;
+  }
+
+  .order-item-side {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .order-total {
+    text-align: left;
+  }
+
+  .order-success {
+    padding: 30px 18px;
+  }
+}
+
+
+/* ==========================================================
+   WISHLIST
+   ========================================================== */
+
+.product-media {
+  position: relative;
+}
+
+.wishlist-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  color: #555;
+  font-size: 17px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+  transition: transform .2s, color .2s;
+}
+
+.wishlist-btn:hover {
+  transform: scale(1.1);
+  color: #e53935;
+}
+
+.wishlist-btn.active {
+  color: #e53935;
+}
+
+.wishlist-btn.active svg {
+  fill: currentColor;
+}
+
+
+/* ==========================================================
+   SELLER PRODUCT ACTIONS
+   ========================================================== */
+
+.product-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.edit-product-btn {
+  background: #f0eeff;
+  color: #7568ff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edit-product-btn:hover {
+  background: #7568ff;
+  color: white;
+}
+
+
+/* ==========================================================
+   SEPARATE CUSTOMER / SELLER LOGIN
+   ========================================================== */
+
+/* Customer | Seller switch on login and register cards */
+
+.auth-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 24px;
+  background: #f1efff;
+  border-radius: 10px;
+}
+
+.auth-switch a {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+}
+
+.auth-switch a:hover {
+  color: #7568ff;
+}
+
+.auth-switch a.active {
+  background: white;
+  color: #7568ff;
+  box-shadow: 0 2px 8px rgba(117, 104, 255, .15);
+}
+
+/* Navbar login dropdown */
+
+.login-menu {
+  position: relative;
+}
+
+.login-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid #e3e3ea;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
+}
+
+.login-menu-btn:hover {
+  border-color: #7568ff;
+  color: #7568ff;
+}
+
+.login-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1050;
+  min-width: 240px;
+  padding: 10px;
+  background: white;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+}
+
+.login-menu-label {
+  display: block;
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #9a9aab;
+}
+
+.login-menu-label:not(:first-child) {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f4;
+}
+
+.login-menu-panel a {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.login-menu-panel a:hover {
+  background: #f1efff;
+  color: #7568ff;
+}
