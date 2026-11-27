@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthSwitch from '../components/AuthSwitch';
+import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 
 function Register() {
@@ -32,7 +33,7 @@ function Register() {
 
     return (
       <div className="container text-center py-5">
-        <h3>You are logged in as a seller</h3>
+        <h3>You are logged in as {user.role === 'admin' ? 'an admin' : 'a seller'}</h3>
         <p className="text-muted">
           To create a customer account, please logout first.
         </p>
@@ -83,13 +84,13 @@ function Register() {
 
           <label>Password</label>
 
-          <input
-            type="password"
+          <PasswordInput
             placeholder="Create password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             minLength={6}
             required
+            autoComplete="new-password"
           />
 
           {error && (

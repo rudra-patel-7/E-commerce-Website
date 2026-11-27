@@ -53,7 +53,7 @@ function Checkout() {
       <div className="container text-center py-5">
         <h3>Customer Account Required</h3>
         <p className="text-muted">
-          Seller accounts cannot place orders. Please login with a customer account.
+          Only customer accounts can place orders. Please login with a customer account.
         </p>
       </div>
     );

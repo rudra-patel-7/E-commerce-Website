@@ -20,6 +20,16 @@ function Navbar() {
     const { wishlistCount } = useWishlist();
     const navigate = useNavigate();
 
+    const accountLinks = {
+        admin: { to: '/admin', label: 'Admin Panel' },
+        seller: { to: '/seller/dashboard', label: 'Seller Dashboard' },
+        customer: { to: '/account', label: 'My Account' }
+    };
+
+    const accountLink = user
+        ? accountLinks[user.role] || accountLinks.customer
+        : null;
+
     const [query, setQuery] = useState('');
 
     const handleSearch = (e) => {
@@ -120,8 +130,8 @@ function Navbar() {
                             {user ? (
                                 <div className="d-flex align-items-center gap-2">
 
-                                    <Link to={user.role === 'seller' ? '/seller/dashboard' : '/account'}>
-                                        {user.role === 'seller' ? 'Seller Dashboard' : 'My Account'}
+                                    <Link to={accountLink.to}>
+                                        {accountLink.label}
                                     </Link>
 
                                     <span>Hello, {user.name}</span>

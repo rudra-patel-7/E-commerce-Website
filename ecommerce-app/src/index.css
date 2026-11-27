@@ -2075,3 +2075,149 @@ textarea:focus-visible {
   background: #f1efff;
   color: #7568ff;
 }
+
+
+/* ==========================================================
+   ADMIN PANEL
+   ========================================================== */
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.admin-toolbar .shop-search {
+  flex: 0 1 340px;
+}
+
+.admin-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-filter-btn {
+  padding: 8px 16px;
+  border: 1px solid #e3e3ea;
+  border-radius: 20px;
+  background: white;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+}
+
+.admin-filter-btn:hover {
+  border-color: #7568ff;
+  color: #7568ff;
+}
+
+.admin-filter-btn.active {
+  background: #7568ff;
+  border-color: #7568ff;
+  color: white;
+}
+
+.admin-order-items {
+  min-width: 260px;
+  font-size: 13px;
+}
+
+.admin-order-items > div + div {
+  margin-top: 6px;
+}
+
+.admin-password-form {
+  max-width: 420px;
+}
+
+/* Extra badge colours used by the admin tables */
+
+.status-active {
+  background: #e4f6ea;
+  color: #1b8a3e;
+}
+
+.status-blocked {
+  background: #ffe9e9;
+  color: #c62828;
+}
+
+.status-customer {
+  background: #eeecff;
+  color: #5b4bea;
+}
+
+.status-seller {
+  background: #fff3df;
+  color: #b06a00;
+}
+
+.status-demo {
+  background: #eeeeee;
+  color: #666;
+}
+
+.footer-admin-link {
+  margin-left: 14px;
+  font-size: 12px;
+  color: #7d7d89;
+}
+
+
+/* ==========================================================
+   PASSWORD FIELD WITH SHOW / HIDE EYE BUTTON
+   ========================================================== */
+
+.password-field {
+  position: relative;
+}
+
+/* Beats the form-specific input rules (login card, seller card, admin panel) */
+.password-field input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.seller-panel .password-field {
+  margin-top: 8px;
+}
+
+.seller-panel .password-field input {
+  margin-top: 0;
+}
+
+/* The generic "form button" rules must not restyle the eye button */
+.password-field .password-toggle,
+.password-field .password-toggle:hover,
+.password-field .password-toggle:focus {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  color: #777 !important;
+  border: none !important;
+  border-radius: 6px;
+  font-size: 18px;
+}
+
+.password-field .password-toggle:hover {
+  color: #7568ff !important;
+}
+
+/* Hide the built-in eye that Edge adds to password inputs, so only ours shows */
+.password-field input::-ms-reveal,
+.password-field input::-ms-clear {
+  display: none;
+}

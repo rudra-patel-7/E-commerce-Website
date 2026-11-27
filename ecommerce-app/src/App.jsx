@@ -18,6 +18,7 @@ import Register from './pages/Register';
 import CustomerDashboard from './pages/CustomerDashboard';
 import SellerRegister from './pages/SellerRegister';
 import SellerDashboard from './pages/SellerDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 import AddProduct from './pages/AddProduct';
 import EditProduct from './pages/EditProduct';
 
@@ -77,6 +78,11 @@ function App() {
             {/* Authentication */}
             <Route path="/login" element={<Login role="customer" />} />
             <Route path="/seller/login" element={<Login role="seller" />} />
+            <Route path="/admin/login" element={<Login role="admin" />} />
+            <Route
+              path="/admin"
+              element={<RequireRole role="admin"><AdminDashboard /></RequireRole>}
+            />
             <Route path="/register" element={<Register />} />
 
           </Routes>

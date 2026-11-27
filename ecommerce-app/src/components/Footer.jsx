@@ -45,6 +45,7 @@ function Footer() {
 
         <div className="footer-bottom">
           © {new Date().getFullYear()} ShopEase. All rights reserved.
+          <Link to="/admin/login" className="footer-admin-link">Admin</Link>
         </div>
 
       </div>

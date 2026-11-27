@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthSwitch from '../components/AuthSwitch';
+import PasswordInput from '../components/PasswordInput';
 import { FiShoppingBag } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
@@ -47,7 +48,7 @@ function SellerRegister() {
 
     return (
       <div className="container text-center py-5">
-        <h3>You are logged in as a customer</h3>
+        <h3>You are logged in as {user.role === 'admin' ? 'an admin' : 'a customer'}</h3>
         <p className="text-muted">
           To register a seller account, please logout first.
         </p>
@@ -131,14 +132,14 @@ function SellerRegister() {
           />
 
           <label>Password</label>
-          <input
-            type="password"
+          <PasswordInput
             name="password"
             value={form.password}
             onChange={handleChange}
             placeholder="Create password"
             minLength="6"
             required
+            autoComplete="new-password"
           />
 
           {error && (

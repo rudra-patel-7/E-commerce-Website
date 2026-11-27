@@ -9,31 +9,33 @@ function RequireRole({ role, children }) {
   const { user } = useAuth();
 
   if (!user) {
-    return (
-      <Navigate
-        to={role === 'seller' ? '/seller/login' : '/login'}
-        replace
-      />
-    );
+    const loginPaths = {
+      admin: '/admin/login',
+      seller: '/seller/login',
+      customer: '/login'
+    };
+
+    return <Navigate to={loginPaths[role]} replace />;
   }
 
   if (user.role !== role) {
-    const isSeller = user.role === 'seller';
+    const home = {
+      admin: { to: '/admin', label: 'Go to Admin Panel' },
+      seller: { to: '/seller/dashboard', label: 'Go to Seller Dashboard' },
+      customer: { to: '/', label: 'Go to Home' }
+    }[user.role];
 
     return (
       <div className="container text-center py-5">
 
-        <h3>{role === 'seller' ? 'Seller Account Required' : 'Customer Account Required'}</h3>
+        <h3>{role.charAt(0).toUpperCase() + role.slice(1)} Account Required</h3>
 
         <p className="text-muted">
-          This page is only for {role} accounts. You are logged in as a {user.role}.
+          This page is only for {role} accounts. You are logged in as {user.role === 'admin' ? 'an' : 'a'} {user.role}.
         </p>
 
-        <Link
-          to={isSeller ? '/seller/dashboard' : '/'}
-          className="btn btn-dark mt-2"
-        >
-          {isSeller ? 'Go to Seller Dashboard' : 'Go to Home'}
+        <Link to={home.to} className="btn btn-dark mt-2">
+          {home.label}
         </Link>
 
       </div>

@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 import AuthSwitch from '../components/AuthSwitch';
+import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 
 const CONTENT = {
   customer: {
     title: 'Welcome Back!',
     subtitle: 'Login to your ShopEase customer account.',
+    button: 'Login',
     footerText: "Don't have an account?",
     footerTo: '/register',
     footerLabel: 'Create Account'
@@ -15,15 +17,28 @@ const CONTENT = {
   seller: {
     title: 'Seller Login',
     subtitle: 'Login to manage your store, products and orders.',
+    button: 'Login as Seller',
     footerText: 'New seller?',
     footerTo: '/seller/register',
     footerLabel: 'Register your store'
+  },
+  admin: {
+    title: 'Admin Login',
+    subtitle: 'Restricted area. Authorized staff only.',
+    button: 'Login as Admin'
   }
 };
 
-// One component, two pages:
+const homeFor = (role) => {
+  if (role === 'admin') return '/admin';
+  if (role === 'seller') return '/seller/dashboard';
+  return '/';
+};
+
+// One component, three pages:
 //   /login         -> <Login role="customer" />
 //   /seller/login  -> <Login role="seller" />
+//   /admin/login   -> <Login role="admin" />
 function Login({ role = 'customer' }) {
 
   const { user, login } = useAuth();
@@ -37,12 +52,7 @@ function Login({ role = 'customer' }) {
 
   // Already logged in: go to the right home instead of showing a login form.
   if (user) {
-    return (
-      <Navigate
-        to={user.role === 'seller' ? '/seller/dashboard' : '/'}
-        replace
-      />
-    );
+    return <Navigate to={homeFor(user.role)} replace />;
   }
 
   const handleSubmit = (e) => {
@@ -52,7 +62,7 @@ function Login({ role = 'customer' }) {
     const result = login(email, password, role);
 
     if (result.success) {
-      navigate(result.role === 'seller' ? '/seller/dashboard' : '/');
+      navigate(homeFor(result.role));
     } else {
       setError(result.message);
     }
@@ -62,11 +72,13 @@ function Login({ role = 'customer' }) {
     <div className="auth-container">
       <div className="auth-card">
 
-        <AuthSwitch
-          active={role}
-          customerTo="/login"
-          sellerTo="/seller/login"
-        />
+        {role !== 'admin' && (
+          <AuthSwitch
+            active={role}
+            customerTo="/login"
+            sellerTo="/seller/login"
+          />
+        )}
 
         <h2>{content.title}</h2>
         <p>{content.subtitle}</p>
@@ -83,26 +95,26 @@ function Login({ role = 'customer' }) {
           />
 
           <label>Password</label>
-          <input
-            type="password"
+          <PasswordInput
             placeholder="Enter password"
             value={password}
             onChange={e => setPassword(e.target.value)}
             required
+            autoComplete="current-password"
           />
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit">
-            {role === 'seller' ? 'Login as Seller' : 'Login'}
-          </button>
+          <button type="submit">{content.button}</button>
 
         </form>
 
-        <p className="auth-footer">
-          {content.footerText}
-          <Link to={content.footerTo}> {content.footerLabel}</Link>
-        </p>
+        {role !== 'admin' && (
+          <p className="auth-footer">
+            {content.footerText}
+            <Link to={content.footerTo}> {content.footerLabel}</Link>
+          </p>
+        )}
 
       </div>
     </div>
