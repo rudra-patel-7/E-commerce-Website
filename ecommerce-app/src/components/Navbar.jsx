@@ -1,20 +1,34 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
 import {
     FiSearch,
     FiShoppingCart,
-    FiUser,
     FiHeart
 } from 'react-icons/fi';
 
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useWishlist } from '../context/WishlistContext';
+import LoginMenu from './LoginMenu';
+import { CATEGORIES } from '../data/products';
 
 function Navbar() {
 
     const { cartCount } = useCart();
     const { user, logout } = useAuth();
+    const { wishlistCount } = useWishlist();
+    const navigate = useNavigate();
+
+    const [query, setQuery] = useState('');
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+
+        const text = query.trim();
+
+        navigate(text ? `/shop?search=${encodeURIComponent(text)}` : '/shop');
+    };
 
     return (
         <>
@@ -54,16 +68,22 @@ function Navbar() {
 
                         {/* Search Box */}
 
-                        <div className="search-box mx-lg-4 my-3 my-lg-0">
+                        <form
+                            className="search-box mx-lg-4 my-3 my-lg-0"
+                            role="search"
+                            onSubmit={handleSearch}
+                        >
 
                             <FiSearch />
 
                             <input
                                 type="text"
                                 placeholder="Search products..."
+                                value={query}
+                                onChange={e => setQuery(e.target.value)}
                             />
 
-                        </div>
+                        </form>
 
                         {/* Navbar Icons */}
 
@@ -71,8 +91,16 @@ function Navbar() {
 
                             {/* Wishlist */}
 
-                            <Link to="/wishlist" title="Wishlist">
+                            <Link to="/wishlist" className="cart-icon" title="Wishlist">
+
                                 <FiHeart size={21} />
+
+                                {wishlistCount > 0 && (
+                                    <span className="cart-count">
+                                        {wishlistCount}
+                                    </span>
+                                )}
+
                             </Link>
 
                             {/* Shopping Cart */}
@@ -104,9 +132,7 @@ function Navbar() {
 
                                 </div>
                             ) : (
-                                <Link to="/login">
-                                    <FiUser size={21} />
-                                </Link>
+                                <LoginMenu />
                             )}
 
                         </div>
@@ -127,15 +153,20 @@ function Navbar() {
 
                     <Link to="/shop">All Products</Link>
 
-                    <Link to="/shop">Fashion</Link>
+                    {CATEGORIES.map(category => (
+                        <Link
+                            key={category}
+                            to={`/shop?category=${encodeURIComponent(category)}`}
+                        >
+                            {category}
+                        </Link>
+                    ))}
 
-                    <Link to="/shop">Electronics</Link>
-
-                    <Link to="/shop">Accessories</Link>
-
-                    <Link to="/seller/register">
-                        Become a Seller
-                    </Link>
+                    {!user && (
+                        <Link to="/seller/register">
+                            Become a Seller
+                        </Link>
+                    )}
 
                 </div>
 
