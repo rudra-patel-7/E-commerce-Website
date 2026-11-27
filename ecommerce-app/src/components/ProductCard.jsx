@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom';
-import { FiShoppingCart } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiHeart, FiShoppingCart } from 'react-icons/fi';
 
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 import {
   PLACEHOLDER_IMAGE,
   formatPrice,
@@ -11,36 +12,60 @@ import {
 function ProductCard({ product }) {
 
   const { addToCart } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const navigate = useNavigate();
 
   const soldOut = isOutOfStock(product);
   const hasDiscount = product.oldPrice && product.oldPrice > product.price;
+  const saved = isInWishlist(product.id);
 
   const handleImageError = (e) => {
     e.currentTarget.onerror = null;
     e.currentTarget.src = PLACEHOLDER_IMAGE;
   };
 
+  const handleWishlist = () => {
+    const done = toggleWishlist(product.id);
+
+    // Not logged in: send the visitor to login first.
+    if (!done) navigate('/login');
+  };
+
   return (
     <div className="product-card">
 
-      <Link to={`/product/${product.id}`}>
-        <div className="product-image">
+      <div className="product-media">
 
-          <img
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
-            onError={handleImageError}
-          />
+        <Link to={`/product/${product.id}`}>
+          <div className="product-image">
 
-          {soldOut ? (
-            <span className="product-badge badge-soldout">SOLD OUT</span>
-          ) : (
-            hasDiscount && <span className="product-badge">SALE</span>
-          )}
+            <img
+              src={product.image}
+              alt={product.name}
+              loading="lazy"
+              onError={handleImageError}
+            />
 
-        </div>
-      </Link>
+            {soldOut ? (
+              <span className="product-badge badge-soldout">SOLD OUT</span>
+            ) : (
+              hasDiscount && <span className="product-badge">SALE</span>
+            )}
+
+          </div>
+        </Link>
+
+        <button
+          type="button"
+          className={`wishlist-btn ${saved ? 'active' : ''}`}
+          onClick={handleWishlist}
+          title={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+          aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+        >
+          <FiHeart />
+        </button>
+
+      </div>
 
       <div className="product-info">
 
