@@ -11,6 +11,8 @@ import {
 } from 'react-icons/fi';
 
 import { useAuth } from '../context/AuthContext';
+import CustomerOrders from '../components/CustomerOrders';
+import WishlistContent from '../components/WishlistContent';
 
 function CustomerDashboard() {
 
@@ -203,34 +205,12 @@ function CustomerDashboard() {
 
         {/* Orders */}
 
-        {activeTab === 'My Orders' && (
-
-          <div className="dashboard-panel text-center">
-            <FiPackage className="empty-icon" />
-            <h4>No Orders Yet</h4>
-            <p>You haven't placed any orders yet.</p>
-
-            <Link to="/shop" className="dashboard-shop-btn">
-              Start Shopping
-            </Link>
-          </div>
-
-        )}
+        {activeTab === 'My Orders' && <CustomerOrders user={user} />}
 
         {/* Wishlist */}
 
         {activeTab === 'My Wishlist' && (
-
-          <div className="dashboard-panel text-center">
-            <FiHeart className="empty-icon" />
-            <h4>Your Wishlist</h4>
-            <p>Your favourite products will appear here.</p>
-
-            <Link to="/shop" className="dashboard-shop-btn">
-              Explore Products
-            </Link>
-          </div>
-
+          <WishlistContent columnClass="col-6 col-xl-4" />
         )}
 
         {/* Settings */}

@@ -1,0 +1,286 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiLock } from 'react-icons/fi';
+
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { calculateShipping, createOrder } from '../data/orders';
+import { PLACEHOLDER_IMAGE, formatPrice } from '../data/products';
+
+function Checkout() {
+
+  const { user } = useAuth();
+  const { cart, totalPrice, clearCart } = useCart();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    fullName: user ? user.name : '',
+    phone: '',
+    line1: '',
+    city: '',
+    state: '',
+    pincode: ''
+  });
+
+  const [error, setError] = useState('');
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleImageError = (e) => {
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = PLACEHOLDER_IMAGE;
+  };
+
+  if (!user) {
+    return (
+      <div className="container text-center py-5">
+        <h3>Please Login to Checkout</h3>
+        <p className="text-muted">Your cart will be saved while you login.</p>
+        <Link to="/login" className="btn btn-primary mt-3">
+          Login
+        </Link>
+      </div>
+    );
+  }
+
+  if (user.role !== 'customer') {
+    return (
+      <div className="container text-center py-5">
+        <h3>Customer Account Required</h3>
+        <p className="text-muted">
+          Seller accounts cannot place orders. Please login with a customer account.
+        </p>
+      </div>
+    );
+  }
+
+  if (cart.length === 0) {
+    return (
+      <div className="container text-center py-5">
+        <h3>Your Cart is Empty</h3>
+        <p className="text-muted">Add some products before checking out.</p>
+        <Link to="/shop" className="btn btn-dark mt-3">
+          Browse Products
+        </Link>
+      </div>
+    );
+  }
+
+  const shipping = calculateShipping(totalPrice);
+  const grandTotal = totalPrice + shipping;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError('');
+
+    const address = {
+      fullName: form.fullName.trim(),
+      phone: form.phone.trim(),
+      line1: form.line1.trim(),
+      city: form.city.trim(),
+      state: form.state.trim(),
+      pincode: form.pincode.trim()
+    };
+
+    if (!/^[6-9]\d{9}$/.test(address.phone)) {
+      setError('Enter a valid 10-digit mobile number.');
+      return;
+    }
+
+    if (!/^\d{6}$/.test(address.pincode)) {
+      setError('Enter a valid 6-digit pincode.');
+      return;
+    }
+
+    const result = createOrder({
+      user,
+      cartItems: cart,
+      address,
+      paymentMethod: 'Cash on Delivery'
+    });
+
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
+
+    navigate(`/order-success/${result.order.id}`, { replace: true });
+    clearCart();
+  };
+
+  return (
+    <div className="container py-5">
+
+      <h2 className="fw-bold mb-4">Checkout</h2>
+
+      <form onSubmit={handleSubmit}>
+
+        <div className="row g-4">
+
+          <div className="col-lg-7">
+
+            <div className="checkout-card">
+
+              <h4>Delivery Address</h4>
+
+              <label>Full Name *</label>
+              <input
+                name="fullName"
+                value={form.fullName}
+                onChange={handleChange}
+                placeholder="Enter full name"
+                required
+              />
+
+              <label>Mobile Number *</label>
+              <input
+                type="tel"
+                name="phone"
+                value={form.phone}
+                onChange={handleChange}
+                placeholder="10-digit mobile number"
+                maxLength={10}
+                required
+              />
+
+              <label>Address *</label>
+              <input
+                name="line1"
+                value={form.line1}
+                onChange={handleChange}
+                placeholder="House no., street, area"
+                required
+              />
+
+              <div className="row">
+
+                <div className="col-md-6">
+                  <label>City *</label>
+                  <input
+                    name="city"
+                    value={form.city}
+                    onChange={handleChange}
+                    placeholder="City"
+                    required
+                  />
+                </div>
+
+                <div className="col-md-6">
+                  <label>State *</label>
+                  <input
+                    name="state"
+                    value={form.state}
+                    onChange={handleChange}
+                    placeholder="State"
+                    required
+                  />
+                </div>
+
+              </div>
+
+              <label>Pincode *</label>
+              <input
+                name="pincode"
+                value={form.pincode}
+                onChange={handleChange}
+                placeholder="6-digit pincode"
+                maxLength={6}
+                required
+              />
+
+            </div>
+
+            <div className="checkout-card mt-4">
+
+              <h4>Payment Method</h4>
+
+              <label className="payment-option selected">
+                <input type="radio" checked readOnly />
+                <span>
+                  <strong>Cash on Delivery</strong>
+                  <small>Pay when your order arrives.</small>
+                </span>
+              </label>
+
+              <label className="payment-option disabled">
+                <input type="radio" disabled />
+                <span>
+                  <strong>Online Payment</strong>
+                  <small>Coming soon.</small>
+                </span>
+              </label>
+
+            </div>
+
+          </div>
+
+          <div className="col-lg-5">
+
+            <div className="cart-summary">
+
+              <h4>Order Summary</h4>
+
+              {cart.map(item => (
+
+                <div className="checkout-item" key={item.id}>
+
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    onError={handleImageError}
+                  />
+
+                  <div className="flex-grow-1">
+                    <h6>{item.name}</h6>
+                    <small className="text-muted">Qty: {item.quantity}</small>
+                  </div>
+
+                  <strong>{formatPrice(item.price * item.quantity)}</strong>
+
+                </div>
+
+              ))}
+
+              <hr />
+
+              <div className="d-flex justify-content-between mb-2">
+                <span>Subtotal</span>
+                <span>{formatPrice(totalPrice)}</span>
+              </div>
+
+              <div className="d-flex justify-content-between mb-3">
+                <span>Shipping</span>
+                <span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span>
+              </div>
+
+              <hr />
+
+              <div className="d-flex justify-content-between fw-bold">
+                <span>Total</span>
+                <span>{formatPrice(grandTotal)}</span>
+              </div>
+
+              {error && <p className="auth-error mt-3">{error}</p>}
+
+              <button type="submit" className="checkout-btn">
+                <FiLock /> Place Order
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </form>
+
+    </div>
+  );
+}
+
+export default Checkout;

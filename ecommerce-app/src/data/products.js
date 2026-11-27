@@ -126,3 +126,57 @@ export const isOutOfStock = (product) =>
 
 export const formatPrice = (value) =>
   `₹${Number(value).toLocaleString('en-IN')}`;
+
+// Raw record of a product, only if it belongs to this seller.
+export const getOwnedProduct = (productId, sellerId) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+
+    return (Array.isArray(saved) ? saved : []).find(
+      product =>
+        String(product.id) === String(productId) &&
+        String(product.sellerId) === String(sellerId)
+    ) || null;
+  } catch {
+    return null;
+  }
+};
+
+// Updates a seller's own product. Only the listed fields can change.
+export const updateSellerProduct = (productId, sellerId, updates) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+    let found = false;
+
+    const next = (Array.isArray(saved) ? saved : []).map(product => {
+      const isOwned =
+        String(product.id) === String(productId) &&
+        String(product.sellerId) === String(sellerId);
+
+      if (!isOwned) return product;
+
+      found = true;
+
+      return {
+        ...product,
+        name: updates.name,
+        price: Number(updates.price),
+        category: updates.category,
+        stock: Number(updates.stock),
+        image: updates.image,
+        description: updates.description,
+        updatedAt: new Date().toISOString()
+      };
+    });
+
+    if (!found) {
+      return { success: false, message: 'Product not found.' };
+    }
+
+    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(next));
+
+    return { success: true };
+  } catch {
+    return { success: false, message: 'Could not save the product.' };
+  }
+};

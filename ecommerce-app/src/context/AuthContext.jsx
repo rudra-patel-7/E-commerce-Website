@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
 const AuthContext = createContext();
 
@@ -10,6 +10,26 @@ export const AuthProvider = ({ children }) => {
     const savedUser = localStorage.getItem('shopease-user');
     return savedUser ? JSON.parse(savedUser) : null;
   });
+
+  // The login is saved in localStorage, which all tabs of this browser share.
+  // When another tab logs in, logs out or switches account, follow it so
+  // this tab never keeps showing an old, different account.
+  useEffect(() => {
+    const syncLogin = (event) => {
+      if (event.key !== null && event.key !== 'shopease-user') return;
+
+      try {
+        const savedUser = localStorage.getItem('shopease-user');
+        setUser(savedUser ? JSON.parse(savedUser) : null);
+      } catch {
+        setUser(null);
+      }
+    };
+
+    window.addEventListener('storage', syncLogin);
+
+    return () => window.removeEventListener('storage', syncLogin);
+  }, []);
 
   // Common registration function
   const createAccount = (accountData) => {
@@ -80,7 +100,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Login
-  const login = (email, password) => {
+  const login = (email, password, expectedRole) => {
     const users = JSON.parse(
       localStorage.getItem('shopease-users') || '[]'
     );
@@ -95,6 +115,16 @@ export const AuthProvider = ({ children }) => {
       return {
         success: false,
         message: 'Invalid email or password!'
+      };
+    }
+
+    // The password matched, so it is safe to say which login page to use.
+    if (expectedRole && foundUser.role !== expectedRole) {
+      return {
+        success: false,
+        message: foundUser.role === 'seller'
+          ? 'This is a seller account. Please use Seller Login.'
+          : 'This is a customer account. Please use Customer Login.'
       };
     }
 

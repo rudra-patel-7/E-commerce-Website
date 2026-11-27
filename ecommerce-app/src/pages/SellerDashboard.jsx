@@ -1,6 +1,5 @@
-
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import {
     FiGrid,
@@ -13,19 +12,27 @@ import {
 } from 'react-icons/fi';
 
 import { useAuth } from '../context/AuthContext';
+import SellerOrders from '../components/SellerOrders';
+import SellerEarnings from '../components/SellerEarnings';
+import { getSellerSummary } from '../data/orders';
+import { formatPrice } from '../data/products';
 
 function SellerDashboard() {
 
     const { user, logout } = useAuth();
     const navigate = useNavigate();
 
-    const [activeTab, setActiveTab] = useState('Overview');
+    const location = useLocation();
+
+    const [activeTab, setActiveTab] = useState(
+        (location.state && location.state.tab) || 'Overview'
+    );
 
     if (!user || user.role !== 'seller') {
         return (
             <div className="container text-center py-5">
                 <h3>Seller Login Required</h3>
-                <Link to="/login" className="btn btn-primary mt-3">
+                <Link to="/seller/login" className="btn btn-primary mt-3">
                     Login
                 </Link>
             </div>
@@ -42,12 +49,14 @@ function SellerDashboard() {
 
     const handleLogout = () => {
         logout();
-        navigate('/login');
+        navigate('/seller/login');
     };
 
     const sellerProducts = JSON.parse(
         localStorage.getItem('shopease-products') || '[]'
     ).filter(product => product.sellerId === user.id);
+
+    const summary = getSellerSummary(user.id);
 
 
     const deleteProduct = (productId) => {
@@ -163,7 +172,7 @@ function SellerDashboard() {
                             <div className="col-md-6 col-xl-4">
                                 <div className="seller-stat">
                                     <FiShoppingBag />
-                                    <h4>0</h4>
+                                    <h4>{summary.orderCount}</h4>
                                     <p>Total Orders</p>
                                 </div>
                             </div>
@@ -171,7 +180,7 @@ function SellerDashboard() {
                             <div className="col-md-6 col-xl-4">
                                 <div className="seller-stat">
                                     <FiDollarSign />
-                                    <h4>₹0</h4>
+                                    <h4>{formatPrice(summary.earned)}</h4>
                                     <p>Total Earnings</p>
                                 </div>
                             </div>
@@ -285,7 +294,15 @@ function SellerDashboard() {
                                                 <td>{product.stock}</td>
 
                                                 <td>
-                                                    <button
+                                                    <div className="product-actions">
+                                                        <button
+                                                            className="edit-product-btn"
+                                                            onClick={() => navigate(`/seller/edit-product/${product.id}`)}
+                                                        >
+                                                            Edit
+                                                        </button>
+
+                                                        <button
                                                         className="delete-product-btn"
                                                         onClick={() => {
                                                             if (window.confirm('Delete this product?')) {
@@ -295,6 +312,7 @@ function SellerDashboard() {
                                                     >
                                                         Delete
                                                     </button>
+                                                    </div>
                                                 </td>
 
                                             </tr>
@@ -316,30 +334,11 @@ function SellerDashboard() {
 
                 {/* Orders */}
 
-                {activeTab === 'My Orders' && (
-
-                    <div className="seller-panel text-center py-5">
-                        <FiShoppingBag className="seller-empty-icon" />
-                        <h4>No Orders Yet</h4>
-                        <p>Your customer orders will appear here.</p>
-                    </div>
-
-                )}
+                {activeTab === 'My Orders' && <SellerOrders user={user} />}
 
                 {/* Earnings */}
 
-                {activeTab === 'Earnings' && (
-
-                    <div className="seller-panel">
-                        <FiDollarSign className="seller-empty-icon" />
-                        <h4>Total Earnings: ₹0</h4>
-                        <p>
-                            Your sales and payment information
-                            will appear here.
-                        </p>
-                    </div>
-
-                )}
+                {activeTab === 'Earnings' && <SellerEarnings user={user} />}
 
                 {/* Store Profile */}
 

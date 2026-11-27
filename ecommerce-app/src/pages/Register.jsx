@@ -1,11 +1,11 @@
-
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import AuthSwitch from '../components/AuthSwitch';
 import { useAuth } from '../context/AuthContext';
 
 function Register() {
 
-  const { register } = useAuth();
+  const { user, register, logout } = useAuth();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -25,10 +25,35 @@ function Register() {
     }
   };
 
+  if (user) {
+    if (user.role === 'customer') {
+      return <Navigate to="/" replace />;
+    }
+
+    return (
+      <div className="container text-center py-5">
+        <h3>You are logged in as a seller</h3>
+        <p className="text-muted">
+          To create a customer account, please logout first.
+        </p>
+        <button className="btn btn-dark mt-2" onClick={logout}>
+          Logout
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="auth-container">
 
       <div className="auth-card">
+
+        <AuthSwitch
+          active="customer"
+          customerTo="/register"
+          sellerTo="/seller/register"
+        />
+
 
         <h2>Create Account</h2>
 

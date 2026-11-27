@@ -1,20 +1,55 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+
+import AuthSwitch from '../components/AuthSwitch';
 import { useAuth } from '../context/AuthContext';
 
-function Login() {
+const CONTENT = {
+  customer: {
+    title: 'Welcome Back!',
+    subtitle: 'Login to your ShopEase customer account.',
+    footerText: "Don't have an account?",
+    footerTo: '/register',
+    footerLabel: 'Create Account'
+  },
+  seller: {
+    title: 'Seller Login',
+    subtitle: 'Login to manage your store, products and orders.',
+    footerText: 'New seller?',
+    footerTo: '/seller/register',
+    footerLabel: 'Register your store'
+  }
+};
 
-  const { login } = useAuth();
+// One component, two pages:
+//   /login         -> <Login role="customer" />
+//   /seller/login  -> <Login role="seller" />
+function Login({ role = 'customer' }) {
+
+  const { user, login } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
+  const content = CONTENT[role];
+
+  // Already logged in: go to the right home instead of showing a login form.
+  if (user) {
+    return (
+      <Navigate
+        to={user.role === 'seller' ? '/seller/dashboard' : '/'}
+        replace
+      />
+    );
+  }
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    setError('');
 
-    const result = login(email, password);
+    const result = login(email, password, role);
 
     if (result.success) {
       navigate(result.role === 'seller' ? '/seller/dashboard' : '/');
@@ -27,8 +62,14 @@ function Login() {
     <div className="auth-container">
       <div className="auth-card">
 
-        <h2>Welcome Back!</h2>
-        <p>Login to your ShopEase account.</p>
+        <AuthSwitch
+          active={role}
+          customerTo="/login"
+          sellerTo="/seller/login"
+        />
+
+        <h2>{content.title}</h2>
+        <p>{content.subtitle}</p>
 
         <form onSubmit={handleSubmit}>
 
@@ -52,13 +93,15 @@ function Login() {
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit">Login</button>
+          <button type="submit">
+            {role === 'seller' ? 'Login as Seller' : 'Login'}
+          </button>
 
         </form>
 
         <p className="auth-footer">
-          Don't have an account?
-          <Link to="/register"> Create Account</Link>
+          {content.footerText}
+          <Link to={content.footerTo}> {content.footerLabel}</Link>
         </p>
 
       </div>

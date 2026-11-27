@@ -1,12 +1,12 @@
-
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import AuthSwitch from '../components/AuthSwitch';
 import { FiShoppingBag } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
 function SellerRegister() {
 
-  const { registerSeller } = useAuth();
+  const { user, registerSeller, logout } = useAuth();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -40,10 +40,35 @@ function SellerRegister() {
     }
   };
 
+  if (user) {
+    if (user.role === 'seller') {
+      return <Navigate to="/seller/dashboard" replace />;
+    }
+
+    return (
+      <div className="container text-center py-5">
+        <h3>You are logged in as a customer</h3>
+        <p className="text-muted">
+          To register a seller account, please logout first.
+        </p>
+        <button className="btn btn-dark mt-2" onClick={logout}>
+          Logout
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="seller-register-page">
 
       <div className="seller-register-card">
+
+        <AuthSwitch
+          active="seller"
+          customerTo="/register"
+          sellerTo="/seller/register"
+        />
+
 
         <div className="seller-icon">
           <FiShoppingBag />
@@ -128,7 +153,7 @@ function SellerRegister() {
 
         <p className="auth-footer">
           Already registered?
-          <Link to="/login"> Login</Link>
+          <Link to="/seller/login"> Seller Login</Link>
         </p>
 
       </div>

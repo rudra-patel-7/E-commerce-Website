@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -31,7 +30,7 @@ function AddProduct() {
     e.preventDefault();
 
     if (!user || user.role !== 'seller') {
-      navigate('/login');
+      navigate('/seller/login');
       return;
     }
 
@@ -60,14 +59,14 @@ function AddProduct() {
       JSON.stringify(products)
     );
 
-    navigate('/seller/dashboard');
+    navigate('/seller/dashboard', { state: { tab: 'My Products' } });
   };
 
   if (!user || user.role !== 'seller') {
     return (
       <div className="container text-center py-5">
         <h3>Seller Login Required</h3>
-        <Link to="/login">Go to Login</Link>
+        <Link to="/seller/login">Go to Seller Login</Link>
       </div>
     );
   }
@@ -79,7 +78,7 @@ function AddProduct() {
 
         <button
           className="back-product-btn"
-          onClick={() => navigate('/seller/dashboard')}
+          onClick={() => navigate('/seller/dashboard', { state: { tab: 'My Products' } })}
         >
           <FiArrowLeft /> Back to Dashboard
         </button>

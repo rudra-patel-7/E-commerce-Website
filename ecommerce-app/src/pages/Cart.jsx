@@ -1,8 +1,8 @@
-
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiTrash2, FiMinus, FiPlus } from 'react-icons/fi';
 import { useCart } from '../context/CartContext';
+import { calculateShipping } from '../data/orders';
 
 function Cart() {
 
@@ -12,6 +12,10 @@ function Cart() {
     updateQuantity,
     totalPrice
   } = useCart();
+
+  const navigate = useNavigate();
+  const shipping = calculateShipping(totalPrice);
+  const grandTotal = totalPrice + shipping;
 
   return (
     <div className="container py-5">
@@ -86,17 +90,20 @@ function Cart() {
 
               <div className="d-flex justify-content-between mb-3">
                 <span>Shipping</span>
-                <span>Free</span>
+                <span>{shipping === 0 ? 'Free' : `₹${shipping.toLocaleString('en-IN')}`}</span>
               </div>
 
               <hr />
 
               <div className="d-flex justify-content-between fw-bold">
                 <span>Total</span>
-                <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+                <span>₹{grandTotal.toLocaleString('en-IN')}</span>
               </div>
 
-              <button className="checkout-btn">
+              <button
+                className="checkout-btn"
+                onClick={() => navigate('/checkout')}
+              >
                 Proceed to Checkout
               </button>
 

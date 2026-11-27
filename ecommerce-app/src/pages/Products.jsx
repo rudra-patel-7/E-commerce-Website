@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FiSearch } from 'react-icons/fi';
 
 import ProductCard from '../components/ProductCard';
@@ -6,9 +6,26 @@ import { CATEGORIES, getAllProducts } from '../data/products';
 
 function Products() {
 
-    const [search, setSearch] = useState('');
-    const [category, setCategory] = useState('All');
-    const [sort, setSort] = useState('default');
+    // Search, category and sort live in the URL so links like
+    // /shop?category=Fashion or /shop?search=watch work from anywhere.
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const search = searchParams.get('search') || '';
+    const categoryParam = searchParams.get('category') || 'All';
+    const category = CATEGORIES.includes(categoryParam) ? categoryParam : 'All';
+    const sort = searchParams.get('sort') || 'default';
+
+    const updateParam = (key, value, emptyValue) => {
+        const next = new URLSearchParams(searchParams);
+
+        if (!value || value === emptyValue) {
+            next.delete(key);
+        } else {
+            next.set(key, value);
+        }
+
+        setSearchParams(next, { replace: true });
+    };
 
     const allProducts = getAllProducts();
 
@@ -37,7 +54,7 @@ function Products() {
             <div className="shop-heading">
                 <div>
                     <span className="small-label">OUR COLLECTION</span>
-                    <h1>Explore Products</h1>
+                    <h1>{category === 'All' ? 'Explore Products' : category}</h1>
                     <p>Discover products from our trusted sellers.</p>
                 </div>
             </div>
@@ -49,13 +66,13 @@ function Products() {
                     <input
                         placeholder="Search products..."
                         value={search}
-                        onChange={e => setSearch(e.target.value)}
+                        onChange={e => updateParam('search', e.target.value, '')}
                     />
                 </div>
 
                 <select
                     value={category}
-                    onChange={e => setCategory(e.target.value)}
+                    onChange={e => updateParam('category', e.target.value, 'All')}
                 >
                     <option value="All">All Categories</option>
                     {CATEGORIES.map(item => (
@@ -65,7 +82,7 @@ function Products() {
 
                 <select
                     value={sort}
-                    onChange={e => setSort(e.target.value)}
+                    onChange={e => updateParam('sort', e.target.value, 'default')}
                 >
                     <option value="default">Sort By</option>
                     <option value="new">Newest First</option>
@@ -77,6 +94,7 @@ function Products() {
 
             <p className="text-muted my-4">
                 Showing {filteredProducts.length} products
+                {search.trim() && <> for "{search.trim()}"</>}
             </p>
 
             <div className="row g-4">

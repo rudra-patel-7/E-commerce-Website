@@ -1,5 +1,5 @@
-
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { getAllProducts } from '../data/products';
 
 const CartContext = createContext();
 
@@ -9,7 +9,27 @@ export const CartProvider = ({ children }) => {
 
   const [cart, setCart] = useState(() => {
     const savedCart = localStorage.getItem('shopping-cart');
-    return savedCart ? JSON.parse(savedCart) : [];
+    const items = savedCart ? JSON.parse(savedCart) : [];
+
+    // A seller may have edited a product after it was added to the cart,
+    // so refresh the price, name and image from the current catalog.
+    const catalog = getAllProducts();
+
+    return items.map(item => {
+      const current = catalog.find(
+        product => String(product.id) === String(item.id)
+      );
+
+      return current
+        ? {
+            ...item,
+            name: current.name,
+            price: current.price,
+            image: current.image,
+            stock: current.stock
+          }
+        : item;
+    });
   });
 
   useEffect(() => {
@@ -46,6 +66,8 @@ export const CartProvider = ({ children }) => {
     );
   };
 
+  const clearCart = () => setCart([]);
+
   const cartCount = cart.reduce(
     (total, item) => total + item.quantity, 0
   );
@@ -60,6 +82,7 @@ export const CartProvider = ({ children }) => {
       addToCart,
       removeFromCart,
       updateQuantity,
+      clearCart,
       cartCount,
       totalPrice
     }}>

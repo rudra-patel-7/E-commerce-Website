@@ -11,10 +11,10 @@ import ProductCard from '../components/ProductCard';
 import { getAllProducts } from '../data/products';
 
 const categories = [
-    { name: 'Electronics', image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400' },
-    { name: 'Fashion', image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=400' },
-    { name: 'Shoes', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400' },
-    { name: 'Accessories', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' }
+    { name: 'Electronics', to: '/shop?category=Electronics', image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400' },
+    { name: 'Fashion', to: '/shop?category=Fashion', image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=400' },
+    { name: 'Shoes', to: '/shop?search=shoes', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400' },
+    { name: 'Accessories', to: '/shop?category=Accessories', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' }
 ];
 
 function Home() {
@@ -105,7 +105,7 @@ function Home() {
                     <div className="row g-4">
                         {categories.map((category) => (
                             <div className="col-6 col-lg-3" key={category.name}>
-                                <Link to="/shop" className="category-card">
+                                <Link to={category.to} className="category-card">
                                     <img src={category.image} alt={category.name} />
                                     <div className="category-overlay">
                                         <h5>{category.name}</h5>
