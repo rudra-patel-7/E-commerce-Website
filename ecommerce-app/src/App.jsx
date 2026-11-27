@@ -1,11 +1,15 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
+import RequireRole from './components/RequireRole';
 import Footer from './components/Footer';
 
 import Home from './pages/Home';
 import Products from './pages/Products';
 import Cart from './pages/Cart';
+import Wishlist from './pages/Wishlist';
+import Checkout from './pages/Checkout';
+import OrderSuccess from './pages/OrderSuccess';
 import ProductDetails from './pages/ProductDetails';
 
 import Login from './pages/Login';
@@ -15,13 +19,16 @@ import CustomerDashboard from './pages/CustomerDashboard';
 import SellerRegister from './pages/SellerRegister';
 import SellerDashboard from './pages/SellerDashboard';
 import AddProduct from './pages/AddProduct';
+import EditProduct from './pages/EditProduct';
 
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
+import { WishlistProvider } from './context/WishlistContext';
 
 function App() {
   return (
     <AuthProvider>
+      <WishlistProvider>
       <CartProvider>
         <BrowserRouter>
 
@@ -37,20 +44,39 @@ function App() {
 
             {/* Cart */}
             <Route path="/cart" element={<Cart />} />
+            <Route path="/wishlist" element={<Wishlist />} />
+
+            {/* Checkout */}
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/order-success/:id" element={<OrderSuccess />} />
 
             {/* Customer Dashboard */}
-            <Route path="/account" element={<CustomerDashboard />} />
+            <Route
+              path="/account"
+              element={<RequireRole role="customer"><CustomerDashboard /></RequireRole>}
+            />
 
             {/* Seller */}
             <Route path="/seller/register" element={<SellerRegister />} />
-            <Route path="/seller/dashboard" element={<SellerDashboard />} />
-            <Route path="/seller/add-product" element={<AddProduct />} />
+            <Route
+              path="/seller/dashboard"
+              element={<RequireRole role="seller"><SellerDashboard /></RequireRole>}
+            />
+            <Route
+              path="/seller/add-product"
+              element={<RequireRole role="seller"><AddProduct /></RequireRole>}
+            />
+            <Route
+              path="/seller/edit-product/:id"
+              element={<RequireRole role="seller"><EditProduct /></RequireRole>}
+            />
 
             {/* Product Details */}
             <Route path="/product/:id" element={<ProductDetails />} />
 
             {/* Authentication */}
-            <Route path="/login" element={<Login />} />
+            <Route path="/login" element={<Login role="customer" />} />
+            <Route path="/seller/login" element={<Login role="seller" />} />
             <Route path="/register" element={<Register />} />
 
           </Routes>
@@ -59,6 +85,7 @@ function App() {
 
         </BrowserRouter>
       </CartProvider>
+      </WishlistProvider>
     </AuthProvider>
   );
 }
