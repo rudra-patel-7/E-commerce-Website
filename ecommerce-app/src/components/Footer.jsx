@@ -29,14 +29,14 @@ function Footer() {
 
           <div className="col-6 col-lg-3">
             <h6>Sell on ShopEase</h6>
-            <Link to="/seller/register">Become a Seller</Link>
+            <Link to="/seller/login">Seller Login</Link>
+            <Link to="/seller/register">Register as Seller</Link>
             <Link to="/seller/dashboard">Seller Dashboard</Link>
-            <Link to="/seller/add-product">Add a Product</Link>
           </div>
 
           <div className="col-6 col-lg-3">
             <h6>Account</h6>
-            <Link to="/login">Login</Link>
+            <Link to="/login">Customer Login</Link>
             <Link to="/register">Create Account</Link>
             <Link to="/account">My Account</Link>
           </div>
