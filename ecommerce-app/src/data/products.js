@@ -87,6 +87,160 @@ export const demoProducts = [
     description: 'A premium jacket designed for comfort and modern style.',
     seller: 'Urban Fashion',
     rating: 4.5
+  },
+  {
+    id: 7,
+    name: 'Pro Smartphone 128GB',
+    category: 'Electronics',
+    price: 24999,
+    oldPrice: 29999,
+    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700',
+    description: 'A fast, modern smartphone with a bright display, long battery life and a sharp camera for everyday photos.',
+    seller: 'Tech World Store',
+    rating: 4.6
+  },
+  {
+    id: 8,
+    name: 'Ultra Slim Laptop',
+    category: 'Electronics',
+    price: 54999,
+    oldPrice: 64999,
+    image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=700',
+    description: 'Lightweight laptop with a fast processor and all-day battery. Great for study, work and entertainment.',
+    seller: 'Tech World Store',
+    rating: 4.7
+  },
+  {
+    id: 9,
+    name: 'Portable Bluetooth Speaker',
+    category: 'Electronics',
+    price: 1799,
+    oldPrice: 2999,
+    image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=700',
+    description: 'Compact wireless speaker with deep bass and a long playtime. Easy to carry on trips and parties.',
+    seller: 'Sound Studio',
+    rating: 4.4
+  },
+  {
+    id: 10,
+    name: 'Classic White T-Shirt',
+    category: 'Fashion',
+    price: 499,
+    oldPrice: 799,
+    image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700',
+    description: 'Soft, breathable cotton t-shirt with a clean fit. A simple everyday essential that goes with everything.',
+    seller: 'Urban Fashion',
+    rating: 4.3
+  },
+  {
+    id: 11,
+    name: 'Slim Fit Denim Jeans',
+    category: 'Fashion',
+    price: 1499,
+    oldPrice: 2199,
+    image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=700',
+    description: 'Comfortable stretch denim jeans with a modern slim fit. Durable and easy to style.',
+    seller: 'Urban Fashion',
+    rating: 4.5
+  },
+  {
+    id: 12,
+    name: 'Leather Handbag',
+    category: 'Accessories',
+    price: 2299,
+    oldPrice: 3499,
+    image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=700',
+    description: 'Elegant handbag with a spacious inside and sturdy straps. Perfect for work, college and outings.',
+    seller: 'Fashion Hub',
+    rating: 4.6
+  },
+  {
+    id: 13,
+    name: 'Travel Backpack',
+    category: 'Accessories',
+    price: 1299,
+    oldPrice: 1999,
+    image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=700',
+    description: 'Water-resistant backpack with padded straps and a laptop compartment. Built for daily commutes and trips.',
+    seller: 'Sports Zone',
+    rating: 4.5
+  },
+  {
+    id: 14,
+    name: 'Comfort Fabric Sofa',
+    category: 'Home & Living',
+    price: 18999,
+    oldPrice: 24999,
+    image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700',
+    description: 'Soft, comfortable sofa with a sturdy frame and a modern look. Brings warmth to any living room.',
+    seller: 'Home Nest',
+    rating: 4.4
+  },
+  {
+    id: 15,
+    name: 'Ceramic Coffee Mug Set',
+    category: 'Home & Living',
+    price: 599,
+    oldPrice: 999,
+    image: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=700',
+    description: 'Set of ceramic mugs with a smooth glossy finish. Microwave safe and perfect for tea or coffee.',
+    seller: 'Home Nest',
+    rating: 4.2
+  },
+  {
+    id: 16,
+    name: 'Matte Lipstick Collection',
+    category: 'Beauty',
+    price: 899,
+    oldPrice: 1299,
+    image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=700',
+    description: 'Long-lasting matte lipsticks in popular shades. Smooth to apply and comfortable all day.',
+    seller: 'Glow Beauty',
+    rating: 4.5
+  },
+  {
+    id: 17,
+    name: 'Luxury Perfume 100ml',
+    category: 'Beauty',
+    price: 2499,
+    oldPrice: 3999,
+    image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=700',
+    description: 'A fresh and elegant fragrance with a long-lasting scent. Comes in a stylish glass bottle.',
+    seller: 'Glow Beauty',
+    rating: 4.7
+  },
+  {
+    id: 18,
+    name: 'Adjustable Dumbbell Set',
+    category: 'Sports',
+    price: 3499,
+    oldPrice: 4999,
+    image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700',
+    description: 'Adjustable dumbbell set with a firm grip. Ideal for strength training at home.',
+    seller: 'Sports Zone',
+    rating: 4.6
+  },
+  {
+    id: 19,
+    name: 'Non-Slip Yoga Mat',
+    category: 'Sports',
+    price: 899,
+    oldPrice: 1499,
+    image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=700',
+    description: 'Thick, non-slip yoga mat that cushions your joints. Light, easy to roll up and carry.',
+    seller: 'Sports Zone',
+    rating: 4.4
+  },
+  {
+    id: 20,
+    name: 'Professional Football',
+    category: 'Sports',
+    price: 799,
+    oldPrice: 1199,
+    image: 'https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=700',
+    description: 'Durable stitched football with great bounce and grip. Suitable for practice and match play.',
+    seller: 'Sports Zone',
+    rating: 4.3
   }
 ];
 
