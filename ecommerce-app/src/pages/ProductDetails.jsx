@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FiShoppingCart, FiArrowLeft } from 'react-icons/fi';
 
@@ -24,6 +24,14 @@ function ProductDetails() {
   const product = allProducts.find(
     item => String(item.id) === String(id)
   );
+
+  const productName = product ? product.name : '';
+
+  useEffect(() => {
+    document.title = productName
+      ? `${productName} | ShopEase`
+      : 'Product Not Found | ShopEase';
+  }, [productName]);
 
   if (!product) {
     return (

@@ -2221,3 +2221,71 @@ textarea:focus-visible {
 .password-field input::-ms-clear {
   display: none;
 }
+
+
+/* ==========================================================
+   POLISH: 404 PAGE, CATEGORY CARDS, MOBILE
+   ========================================================== */
+
+.not-found {
+  max-width: 520px;
+  margin: 30px auto;
+  text-align: center;
+}
+
+.not-found-code {
+  display: block;
+  font-size: clamp(72px, 16vw, 130px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -4px;
+  color: #7568ff;
+}
+
+.not-found h2 {
+  font-weight: 800;
+  margin: 15px 0 10px;
+}
+
+.not-found p {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.not-found-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Six category cards in one row on large screens */
+@media (min-width: 992px) {
+  .category-card {
+    height: 230px;
+  }
+}
+
+/* Category links: one swipeable row on phones instead of many wrapped lines */
+@media (max-width: 768px) {
+  .category-nav .container {
+    flex-wrap: nowrap !important;
+    gap: 22px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .category-nav a {
+    flex-shrink: 0;
+  }
+}
+
+/* 404 image */
+
+.not-found-image {
+  display: block;
+  width: 100%;
+  max-width: 429px;
+  height: auto;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+}

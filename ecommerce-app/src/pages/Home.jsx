@@ -13,18 +13,21 @@ import { getAllProducts } from '../data/products';
 const categories = [
     { name: 'Electronics', to: '/shop?category=Electronics', image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400' },
     { name: 'Fashion', to: '/shop?category=Fashion', image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=400' },
-    { name: 'Shoes', to: '/shop?search=shoes', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400' },
-    { name: 'Accessories', to: '/shop?category=Accessories', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' }
+    { name: 'Accessories', to: '/shop?category=Accessories', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' },
+    { name: 'Home & Living', to: '/shop?category=Home%20%26%20Living', image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400' },
+    { name: 'Beauty', to: '/shop?category=Beauty', image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400' },
+    { name: 'Sports', to: '/shop?category=Sports', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400' }
 ];
 
 function Home() {
 
     const allProducts = getAllProducts();
 
-    // Featured products: the first four demo products
+    // Trending: the best-rated demo products
     const trendingProducts = allProducts
         .filter(product => !product.isSellerProduct)
-        .slice(0, 4);
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 8);
 
     // Newest products added by sellers
     const sellerProducts = allProducts
@@ -104,7 +107,7 @@ function Home() {
 
                     <div className="row g-4">
                         {categories.map((category) => (
-                            <div className="col-6 col-lg-3" key={category.name}>
+                            <div className="col-6 col-md-4 col-lg-2" key={category.name}>
                                 <Link to={category.to} className="category-card">
                                     <img src={category.image} alt={category.name} />
                                     <div className="category-overlay">

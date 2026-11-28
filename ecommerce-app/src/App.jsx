@@ -1,10 +1,13 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
+import PageTitle from './components/PageTitle';
+import ScrollToTop from './components/ScrollToTop';
 import RequireRole from './components/RequireRole';
 import Footer from './components/Footer';
 
 import Home from './pages/Home';
+import NotFound from './pages/NotFound';
 import Products from './pages/Products';
 import Cart from './pages/Cart';
 import Wishlist from './pages/Wishlist';
@@ -32,6 +35,9 @@ function App() {
       <WishlistProvider>
       <CartProvider>
         <BrowserRouter>
+
+          <ScrollToTop />
+          <PageTitle />
 
           <Navbar />
 
@@ -84,6 +90,9 @@ function App() {
               element={<RequireRole role="admin"><AdminDashboard /></RequireRole>}
             />
             <Route path="/register" element={<Register />} />
+
+            {/* Any other address */}
+            <Route path="*" element={<NotFound />} />
 
           </Routes>
 
