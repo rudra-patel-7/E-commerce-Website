@@ -17,6 +17,7 @@ function AddProduct() {
     description: ''
   });
 
+  // eslint-disable-next-line no-unused-vars
   const [error, setError] = useState('');
 
   const handleChange = (e) => {
