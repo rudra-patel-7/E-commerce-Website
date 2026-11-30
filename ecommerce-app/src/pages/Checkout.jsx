@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiLock } from 'react-icons/fi';
+import { FiLock, FiMinus, FiPlus } from 'react-icons/fi';
 
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { calculateShipping, createOrder } from '../data/orders';
-import { describeCoupon, getCoupons, validateCoupon } from '../data/coupons';
+import { CHECKOUT_VISIBLE_COUPONS, computeCouponDiscount, describeCoupon, getCoupons, validateCoupon } from '../data/coupons';
 import { PLACEHOLDER_IMAGE, formatPrice } from '../data/products';
 
 function Checkout() {
 
   const { user } = useAuth();
-  const { cart, totalPrice, clearCart } = useCart();
+  const { cart, totalPrice, clearCart, updateQuantity } = useCart();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -25,9 +25,9 @@ function Checkout() {
 
   const [error, setError] = useState('');
 
-  // Coupon: the typed code, the applied coupon and any message about it.
+  // Coupon: the typed code, the applied coupon code and any message about it.
   const [couponInput, setCouponInput] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [appliedCode, setAppliedCode] = useState(null);
   const [couponError, setCouponError] = useState('');
 
   const handleChange = (e) => {
@@ -77,6 +77,28 @@ function Checkout() {
     );
   }
 
+  // Resolve the applied code against the live subtotal so the summary always
+  // matches what createOrder will actually charge. The cart can change after a
+  // coupon is applied (quantity +/-), so a coupon that stops qualifying is
+  // paused with a notice instead of silently mis-charging.
+  const couponRecord = appliedCode
+    ? getCoupons().find(item => item.code === appliedCode) || null
+    : null;
+
+  const appliedCoupon = couponRecord && couponRecord.active && totalPrice >= couponRecord.minOrder
+    ? {
+        code: couponRecord.code,
+        discount: computeCouponDiscount(couponRecord, totalPrice),
+        freeShipping: couponRecord.type === 'freeship'
+      }
+    : null;
+
+  const couponNotice = !appliedCode || appliedCoupon
+    ? ''
+    : !couponRecord || !couponRecord.active
+      ? 'That coupon is no longer available. Please remove it.'
+      : `Coupon ${couponRecord.code} needs an order of at least ₹${couponRecord.minOrder.toLocaleString('en-IN')}. Add ₹${(couponRecord.minOrder - totalPrice).toLocaleString('en-IN')} more to get this discount.`;
+
   const discount = appliedCoupon ? appliedCoupon.discount : 0;
 
   const shipping = appliedCoupon && appliedCoupon.freeShipping
@@ -85,7 +107,10 @@ function Checkout() {
 
   const grandTotal = totalPrice - discount + shipping;
 
-  const availableCoupons = getCoupons().filter(coupon => coupon.active);
+  // Only the promoted codes are listed; other active coupons still work when typed.
+  const availableCoupons = getCoupons().filter(
+    coupon => coupon.active && CHECKOUT_VISIBLE_COUPONS.includes(coupon.code)
+  );
 
   const handleApplyCoupon = (code) => {
     const result = validateCoupon({
@@ -95,23 +120,18 @@ function Checkout() {
     });
 
     if (!result.success) {
-      setAppliedCoupon(null);
+      setAppliedCode(null);
       setCouponError(result.message);
       return;
     }
 
-    setAppliedCoupon({
-      code: result.coupon.code,
-      discount: result.discount,
-      freeShipping: result.freeShipping
-    });
-
+    setAppliedCode(result.coupon.code);
     setCouponError('');
     setCouponInput('');
   };
 
   const handleRemoveCoupon = () => {
-    setAppliedCoupon(null);
+    setAppliedCode(null);
     setCouponError('');
   };
 
@@ -279,7 +299,28 @@ function Checkout() {
 
                   <div className="flex-grow-1">
                     <h6>{item.name}</h6>
-                    <small className="text-muted">Qty: {item.quantity}</small>
+
+                    <div className="checkout-qty">
+                      <button
+                        type="button"
+                        disabled={item.quantity <= 1}
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        aria-label="Decrease quantity"
+                      >
+                        <FiMinus />
+                      </button>
+
+                      <span>{item.quantity}</span>
+
+                      <button
+                        type="button"
+                        disabled={typeof item.stock === 'number' && item.quantity >= item.stock}
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        aria-label="Increase quantity"
+                      >
+                        <FiPlus />
+                      </button>
+                    </div>
                   </div>
 
                   <strong>{formatPrice(item.price * item.quantity)}</strong>
@@ -294,11 +335,11 @@ function Checkout() {
 
               <div className="coupon-box">
 
-                {appliedCoupon ? (
+                {appliedCode ? (
 
                   <div className="coupon-applied">
                     <span>
-                      <strong>{appliedCoupon.code}</strong> applied
+                      <strong>{appliedCode}</strong> applied
                     </span>
 
                     <button type="button" onClick={handleRemoveCoupon}>
@@ -343,7 +384,9 @@ function Checkout() {
 
                 )}
 
-                {couponError && <p className="auth-error mt-2 mb-0">{couponError}</p>}
+                {(couponError || couponNotice) && (
+                  <p className="auth-error mt-2 mb-0">{couponError || couponNotice}</p>
+                )}
 
               </div>
 
