@@ -20,6 +20,10 @@ export const DEFAULT_COUPONS = [
   { code: 'FREESHIP', type: 'freeship', value: 0, minOrder: 0, maxDiscount: 0, active: true }
 ];
 
+// Codes promoted in the checkout page's "Add Coupon" section.
+// Other coupons still work when typed in; they are just not listed.
+export const CHECKOUT_VISIBLE_COUPONS = ['WELCOME10'];
+
 const readList = (key) => {
   try {
     const value = JSON.parse(localStorage.getItem(key) || '[]');
@@ -30,6 +34,25 @@ const readList = (key) => {
 };
 
 const fail = (message) => ({ success: false, message });
+
+// Shared discount maths for a coupon against a subtotal.
+export const computeCouponDiscount = (coupon, subtotal) => {
+  let discount = 0;
+
+  if (coupon.type === 'percent') {
+    discount = Math.floor((subtotal * coupon.value) / 100);
+
+    if (coupon.maxDiscount > 0) {
+      discount = Math.min(discount, coupon.maxDiscount);
+    }
+  }
+
+  if (coupon.type === 'flat') {
+    discount = Math.min(coupon.value, subtotal);
+  }
+
+  return discount;
+};
 
 const money = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
 
@@ -93,19 +116,7 @@ export const validateCoupon = ({ code, subtotal, userId }) => {
     return fail('You have already used this coupon.');
   }
 
-  let discount = 0;
-
-  if (coupon.type === 'percent') {
-    discount = Math.floor((subtotal * coupon.value) / 100);
-
-    if (coupon.maxDiscount > 0) {
-      discount = Math.min(discount, coupon.maxDiscount);
-    }
-  }
-
-  if (coupon.type === 'flat') {
-    discount = Math.min(coupon.value, subtotal);
-  }
+  const discount = computeCouponDiscount(coupon, subtotal);
 
   return {
     success: true,
