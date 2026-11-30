@@ -12,6 +12,7 @@ const fail = (message) => ({ success: false, message });
 export const getManagedUsers = () =>
   readUsers()
     .filter(account => account.role !== 'admin')
+    // eslint-disable-next-line no-unused-vars
     .map(({ password, ...safeAccount }) => safeAccount);
 
 export const setUserBlocked = (userId, blocked) => {
@@ -50,6 +51,7 @@ export const deleteUserAccount = (userId) => {
 
 // Keep only the raw seller products that pass the test.
 const removeSellerProducts = (keep) => {
+  // eslint-disable-next-line no-useless-assignment
   let saved = [];
 
   try {
