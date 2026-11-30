@@ -5,6 +5,7 @@ import { FiLock } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { calculateShipping, createOrder } from '../data/orders';
+import { describeCoupon, getCoupons, validateCoupon } from '../data/coupons';
 import { PLACEHOLDER_IMAGE, formatPrice } from '../data/products';
 
 function Checkout() {
@@ -23,6 +24,11 @@ function Checkout() {
   });
 
   const [error, setError] = useState('');
+
+  // Coupon: the typed code, the applied coupon and any message about it.
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState('');
 
   const handleChange = (e) => {
     setForm({
@@ -71,8 +77,43 @@ function Checkout() {
     );
   }
 
-  const shipping = calculateShipping(totalPrice);
-  const grandTotal = totalPrice + shipping;
+  const discount = appliedCoupon ? appliedCoupon.discount : 0;
+
+  const shipping = appliedCoupon && appliedCoupon.freeShipping
+    ? 0
+    : calculateShipping(totalPrice);
+
+  const grandTotal = totalPrice - discount + shipping;
+
+  const availableCoupons = getCoupons().filter(coupon => coupon.active);
+
+  const handleApplyCoupon = (code) => {
+    const result = validateCoupon({
+      code,
+      subtotal: totalPrice,
+      userId: user.id
+    });
+
+    if (!result.success) {
+      setAppliedCoupon(null);
+      setCouponError(result.message);
+      return;
+    }
+
+    setAppliedCoupon({
+      code: result.coupon.code,
+      discount: result.discount,
+      freeShipping: result.freeShipping
+    });
+
+    setCouponError('');
+    setCouponInput('');
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponError('');
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -101,7 +142,8 @@ function Checkout() {
       user,
       cartItems: cart,
       address,
-      paymentMethod: 'Cash on Delivery'
+      paymentMethod: 'Cash on Delivery',
+      couponCode: appliedCoupon ? appliedCoupon.code : ''
     });
 
     if (!result.success) {
@@ -248,10 +290,76 @@ function Checkout() {
 
               <hr />
 
+              {/* Coupon */}
+
+              <div className="coupon-box">
+
+                {appliedCoupon ? (
+
+                  <div className="coupon-applied">
+                    <span>
+                      <strong>{appliedCoupon.code}</strong> applied
+                    </span>
+
+                    <button type="button" onClick={handleRemoveCoupon}>
+                      Remove
+                    </button>
+                  </div>
+
+                ) : (
+
+                  <>
+                    <div className="coupon-input-row">
+                      <input
+                        value={couponInput}
+                        onChange={e => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="Coupon code"
+                        maxLength={15}
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => handleApplyCoupon(couponInput)}
+                      >
+                        Apply
+                      </button>
+                    </div>
+
+                    {availableCoupons.length > 0 && (
+                      <div className="coupon-chips">
+                        {availableCoupons.map(coupon => (
+                          <button
+                            type="button"
+                            key={coupon.code}
+                            title={describeCoupon(coupon)}
+                            onClick={() => handleApplyCoupon(coupon.code)}
+                          >
+                            {coupon.code}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+
+                )}
+
+                {couponError && <p className="auth-error mt-2 mb-0">{couponError}</p>}
+
+              </div>
+
+              <hr />
+
               <div className="d-flex justify-content-between mb-2">
                 <span>Subtotal</span>
                 <span>{formatPrice(totalPrice)}</span>
               </div>
+
+              {discount > 0 && (
+                <div className="d-flex justify-content-between mb-2 discount-row">
+                  <span>Discount ({appliedCoupon.code})</span>
+                  <span>-{formatPrice(discount)}</span>
+                </div>
+              )}
 
               <div className="d-flex justify-content-between mb-3">
                 <span>Shipping</span>

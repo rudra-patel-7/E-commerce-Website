@@ -53,6 +53,13 @@ function OrderSuccess() {
             <strong>{formatPrice(order.total)}</strong>
           </div>
 
+          {order.discount > 0 && (
+            <div>
+              <small>Coupon ({order.coupon.code})</small>
+              <strong>-{formatPrice(order.discount)}</strong>
+            </div>
+          )}
+
           <div>
             <small>Payment</small>
             <strong>{order.paymentMethod}</strong>

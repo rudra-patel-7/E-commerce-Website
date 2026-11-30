@@ -109,6 +109,11 @@ function CustomerOrders({ user }) {
             </div>
 
             <div className="order-total">
+              {order.discount > 0 && (
+                <small>
+                  Coupon {order.coupon.code}: -{formatPrice(order.discount)}
+                </small>
+              )}
               <small>
                 Shipping: {order.shipping === 0 ? 'Free' : formatPrice(order.shipping)}
               </small>

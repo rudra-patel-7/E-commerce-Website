@@ -10,9 +10,11 @@ import {
   FiSettings,
   FiShield,
   FiShoppingBag,
+  FiTag,
   FiUsers
 } from 'react-icons/fi';
 
+import AdminCoupons from '../components/AdminCoupons';
 import AdminOrders from '../components/AdminOrders';
 import AdminProducts from '../components/AdminProducts';
 import AdminSettings from '../components/AdminSettings';
@@ -50,6 +52,7 @@ function AdminDashboard() {
     { name: 'Users', icon: <FiUsers /> },
     { name: 'Products', icon: <FiPackage /> },
     { name: 'Orders', icon: <FiShoppingBag /> },
+    { name: 'Coupons', icon: <FiTag /> },
     { name: 'Settings', icon: <FiSettings /> }
   ];
 
@@ -158,6 +161,8 @@ function AdminDashboard() {
         {activeTab === 'Products' && <AdminProducts onChange={refresh} />}
 
         {activeTab === 'Orders' && <AdminOrders />}
+
+        {activeTab === 'Coupons' && <AdminCoupons onChange={refresh} />}
 
         {activeTab === 'Settings' && <AdminSettings user={user} />}
 

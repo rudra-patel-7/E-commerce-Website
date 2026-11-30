@@ -2,6 +2,7 @@
 // Everything is saved in localStorage (demo mode, no backend yet).
 
 import { PRODUCTS_KEY, getAllProducts } from './products';
+import { validateCoupon } from './coupons';
 
 export const ORDERS_KEY = 'shopease-orders';
 export const FREE_SHIPPING_THRESHOLD = 999;
@@ -88,7 +89,7 @@ export const getOrderStatus = (order) => {
   return 'In Progress';
 };
 
-export const createOrder = ({ user, cartItems, address, paymentMethod }) => {
+export const createOrder = ({ user, cartItems, address, paymentMethod, couponCode }) => {
 
   if (!user || user.role !== 'customer') {
     return fail('Please login with a customer account to place an order.');
@@ -130,6 +131,29 @@ export const createOrder = ({ user, cartItems, address, paymentMethod }) => {
     });
   }
 
+  const subtotal = items.reduce(
+    (total, item) => total + item.price * item.quantity, 0
+  );
+
+  // The coupon is checked before anything is saved, so a bad coupon never touches the stock.
+  let discount = 0;
+  let freeShipping = false;
+  let coupon = null;
+
+  if (couponCode) {
+    const check = validateCoupon({
+      code: couponCode,
+      subtotal,
+      userId: user.id
+    });
+
+    if (!check.success) return fail(check.message);
+
+    discount = check.discount;
+    freeShipping = check.freeShipping;
+    coupon = { code: check.coupon.code, discount };
+  }
+
   // Reduce stock of seller products (demo products have no stock).
   const savedProducts = readList(PRODUCTS_KEY).map(product => {
     const bought = items.find(item => sameId(item.id, product.id));
@@ -140,11 +164,7 @@ export const createOrder = ({ user, cartItems, address, paymentMethod }) => {
 
   writeList(PRODUCTS_KEY, savedProducts);
 
-  const subtotal = items.reduce(
-    (total, item) => total + item.price * item.quantity, 0
-  );
-
-  const shipping = calculateShipping(subtotal);
+  const shipping = freeShipping ? 0 : calculateShipping(subtotal);
 
   const order = {
     id: `SE${Date.now()}`,
@@ -155,8 +175,10 @@ export const createOrder = ({ user, cartItems, address, paymentMethod }) => {
     paymentMethod,
     items,
     subtotal,
+    discount,
+    coupon,
     shipping,
-    total: subtotal + shipping,
+    total: subtotal - discount + shipping,
     createdAt: new Date().toISOString()
   };
 

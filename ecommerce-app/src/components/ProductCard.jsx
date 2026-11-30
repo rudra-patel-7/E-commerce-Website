@@ -3,6 +3,7 @@ import { FiHeart, FiShoppingCart } from 'react-icons/fi';
 
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { getProductRating } from '../data/reviews';
 import {
   PLACEHOLDER_IMAGE,
   formatPrice,
@@ -18,6 +19,7 @@ function ProductCard({ product }) {
   const soldOut = isOutOfStock(product);
   const hasDiscount = product.oldPrice && product.oldPrice > product.price;
   const saved = isInWishlist(product.id);
+  const ratingInfo = getProductRating(product);
 
   const handleImageError = (e) => {
     e.currentTarget.onerror = null;
@@ -71,8 +73,11 @@ function ProductCard({ product }) {
 
         <small className="text-muted">{product.category}</small>
 
-        {product.rating && (
-          <div className="product-rating">★ {product.rating}</div>
+        {ratingInfo && (
+          <div className="product-rating">
+            ★ {ratingInfo.rating}
+            {ratingInfo.count > 0 && <span> ({ratingInfo.count})</span>}
+          </div>
         )}
 
         <Link to={`/product/${product.id}`}>

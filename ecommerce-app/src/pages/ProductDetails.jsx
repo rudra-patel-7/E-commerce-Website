@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { FiShoppingCart, FiArrowLeft } from 'react-icons/fi';
 
 import ProductCard from '../components/ProductCard';
+import ProductReviews from '../components/ProductReviews';
+import { getProductRating } from '../data/reviews';
 import { useCart } from '../context/CartContext';
 import {
   PLACEHOLDER_IMAGE,
@@ -18,6 +20,9 @@ function ProductDetails() {
   const { addToCart } = useCart();
 
   const [quantity, setQuantity] = useState(1);
+
+  // Changing this number re-renders the page after a review is saved or deleted.
+  const [, setReviewVersion] = useState(0);
 
   const allProducts = getAllProducts();
 
@@ -48,6 +53,7 @@ function ProductDetails() {
   }
 
   const soldOut = isOutOfStock(product);
+  const ratingInfo = getProductRating(product);
   const hasStockLimit = product.stock !== undefined;
   const maxQuantity = hasStockLimit ? product.stock : Infinity;
   const hasDiscount = product.oldPrice && product.oldPrice > product.price;
@@ -105,9 +111,14 @@ function ProductDetails() {
 
           <h1 className="details-title">{product.name}</h1>
 
-          {product.rating && (
+          {ratingInfo && (
             <div className="details-rating">
-              ★ {product.rating} / 5
+              ★ {ratingInfo.rating} / 5
+              {ratingInfo.count > 0 && (
+                <a href="#reviews" className="details-review-count">
+                  {' '}({ratingInfo.count} review{ratingInfo.count > 1 ? 's' : ''})
+                </a>
+              )}
             </div>
           )}
 
@@ -192,6 +203,12 @@ function ProductDetails() {
 
         </div>
       </div>
+
+      <ProductReviews
+        key={product.id}
+        product={product}
+        onChange={() => setReviewVersion(value => value + 1)}
+      />
 
       {relatedProducts.length > 0 && (
         <section className="related-section">

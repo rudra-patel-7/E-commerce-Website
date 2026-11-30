@@ -6,14 +6,29 @@ import { CATEGORIES, getAllProducts } from '../data/products';
 
 function Products() {
 
-    // Search, category and sort live in the URL so links like
-    // /shop?category=Fashion or /shop?search=watch work from anywhere.
+    // Search, category, sort and price range live in the URL, so links like
+    // /shop?category=Fashion&max=1500 work from anywhere and survive a refresh.
     const [searchParams, setSearchParams] = useSearchParams();
 
     const search = searchParams.get('search') || '';
     const categoryParam = searchParams.get('category') || 'All';
     const category = CATEGORIES.includes(categoryParam) ? categoryParam : 'All';
     const sort = searchParams.get('sort') || 'default';
+    const minParam = searchParams.get('min') || '';
+    const maxParam = searchParams.get('max') || '';
+
+    const minPrice = minParam === '' ? null : Number(minParam);
+    const maxPrice = maxParam === '' ? null : Number(maxParam);
+
+    const hasFilters =
+        search !== '' ||
+        category !== 'All' ||
+        sort !== 'default' ||
+        minParam !== '' ||
+        maxParam !== '';
+
+    const priceRangeIsWrong =
+        minPrice !== null && maxPrice !== null && minPrice > maxPrice;
 
     const updateParam = (key, value, emptyValue) => {
         const next = new URLSearchParams(searchParams);
@@ -27,11 +42,17 @@ function Products() {
         setSearchParams(next, { replace: true });
     };
 
+    const clearFilters = () => {
+        setSearchParams({}, { replace: true });
+    };
+
     const allProducts = getAllProducts();
 
     const filteredProducts = allProducts.filter(product =>
         product.name.toLowerCase().includes(search.trim().toLowerCase()) &&
-        (category === 'All' || product.category === category)
+        (category === 'All' || product.category === category) &&
+        (minPrice === null || Number.isNaN(minPrice) || product.price >= minPrice) &&
+        (maxPrice === null || Number.isNaN(maxPrice) || product.price <= maxPrice)
     );
 
     if (sort === 'low') {
@@ -80,6 +101,30 @@ function Products() {
                     ))}
                 </select>
 
+                <div className="price-filter">
+                    <span>₹</span>
+
+                    <input
+                        type="number"
+                        min="0"
+                        placeholder="Min"
+                        aria-label="Minimum price"
+                        value={minParam}
+                        onChange={e => updateParam('min', e.target.value, '')}
+                    />
+
+                    <span>to</span>
+
+                    <input
+                        type="number"
+                        min="0"
+                        placeholder="Max"
+                        aria-label="Maximum price"
+                        value={maxParam}
+                        onChange={e => updateParam('max', e.target.value, '')}
+                    />
+                </div>
+
                 <select
                     value={sort}
                     onChange={e => updateParam('sort', e.target.value, 'default')}
@@ -90,7 +135,19 @@ function Products() {
                     <option value="high">Price: High to Low</option>
                 </select>
 
+                {hasFilters && (
+                    <button className="clear-filters-btn" onClick={clearFilters}>
+                        Clear filters
+                    </button>
+                )}
+
             </div>
+
+            {priceRangeIsWrong && (
+                <p className="auth-error mt-3 mb-0">
+                    The minimum price is higher than the maximum price.
+                </p>
+            )}
 
             <p className="text-muted my-4">
                 Showing {filteredProducts.length} products
@@ -111,7 +168,7 @@ function Products() {
 
                     <div className="col-12 text-center py-5">
                         <h4>No Products Found</h4>
-                        <p>Try another search or category.</p>
+                        <p>Try another search, category or price range.</p>
                     </div>
 
                 )}
