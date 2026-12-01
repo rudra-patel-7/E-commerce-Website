@@ -89,6 +89,18 @@ export const getOrderStatus = (order) => {
   return 'In Progress';
 };
 
+// Unique even when two orders are created in the same millisecond.
+const createOrderId = () => {
+  const existing = new Set(getOrders().map(order => order.id));
+  let id;
+
+  do {
+    id = `SE${Date.now()}${Math.floor(Math.random() * 90 + 10)}`;
+  } while (existing.has(id));
+
+  return id;
+};
+
 export const createOrder = ({ user, cartItems, address, paymentMethod, couponCode }) => {
 
   if (!user || user.role !== 'customer') {
@@ -167,7 +179,7 @@ export const createOrder = ({ user, cartItems, address, paymentMethod, couponCod
   const shipping = freeShipping ? 0 : calculateShipping(subtotal);
 
   const order = {
-    id: `SE${Date.now()}`,
+    id: createOrderId(),
     customerId: user.id,
     customerName: user.name,
     customerEmail: user.email,

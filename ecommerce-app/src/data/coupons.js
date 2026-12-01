@@ -14,15 +14,13 @@ export const COUPON_TYPES = {
 };
 
 // Created automatically the first time coupons are needed.
+// "visible" decides if the coupon is listed on the checkout page.
+// A hidden coupon still works when its code is typed in.
 export const DEFAULT_COUPONS = [
-  { code: 'WELCOME10', type: 'percent', value: 10, minOrder: 500, maxDiscount: 300, active: true },
-  { code: 'SAVE200', type: 'flat', value: 200, minOrder: 1999, maxDiscount: 0, active: true },
-  { code: 'FREESHIP', type: 'freeship', value: 0, minOrder: 0, maxDiscount: 0, active: true }
+  { code: 'WELCOME10', type: 'percent', value: 10, minOrder: 500, maxDiscount: 300, active: true, visible: false },
+  { code: 'SAVE200', type: 'flat', value: 200, minOrder: 1999, maxDiscount: 0, active: true, visible: false },
+  { code: 'FREESHIP', type: 'freeship', value: 0, minOrder: 0, maxDiscount: 0, active: true, visible: false }
 ];
-
-// Codes promoted in the checkout page's "Add Coupon" section.
-// Other coupons still work when typed in; they are just not listed.
-export const CHECKOUT_VISIBLE_COUPONS = ['WELCOME10'];
 
 const readList = (key) => {
   try {
@@ -34,25 +32,6 @@ const readList = (key) => {
 };
 
 const fail = (message) => ({ success: false, message });
-
-// Shared discount maths for a coupon against a subtotal.
-export const computeCouponDiscount = (coupon, subtotal) => {
-  let discount = 0;
-
-  if (coupon.type === 'percent') {
-    discount = Math.floor((subtotal * coupon.value) / 100);
-
-    if (coupon.maxDiscount > 0) {
-      discount = Math.min(discount, coupon.maxDiscount);
-    }
-  }
-
-  if (coupon.type === 'flat') {
-    discount = Math.min(coupon.value, subtotal);
-  }
-
-  return discount;
-};
 
 const money = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
 
@@ -116,7 +95,19 @@ export const validateCoupon = ({ code, subtotal, userId }) => {
     return fail('You have already used this coupon.');
   }
 
-  const discount = computeCouponDiscount(coupon, subtotal);
+  let discount = 0;
+
+  if (coupon.type === 'percent') {
+    discount = Math.floor((subtotal * coupon.value) / 100);
+
+    if (coupon.maxDiscount > 0) {
+      discount = Math.min(discount, coupon.maxDiscount);
+    }
+  }
+
+  if (coupon.type === 'flat') {
+    discount = Math.min(coupon.value, subtotal);
+  }
 
   return {
     success: true,
@@ -172,7 +163,8 @@ export const addCoupon = (input) => {
       value: input.type === 'freeship' ? 0 : value,
       minOrder,
       maxDiscount: input.type === 'percent' ? maxDiscount : 0,
-      active: true
+      active: true,
+      visible: Boolean(input.visible)
     }
   ]);
 
@@ -188,6 +180,21 @@ export const setCouponActive = (code, active) => {
 
   return { success: true };
 };
+
+// Show or hide a coupon on the checkout page (it still works when typed).
+export const setCouponVisible = (code, visible) => {
+  const coupons = getCoupons();
+
+  if (!coupons.some(item => item.code === code)) return fail('Coupon not found.');
+
+  saveCoupons(coupons.map(item => (item.code === code ? { ...item, visible } : item)));
+
+  return { success: true };
+};
+
+// Coupons that the admin chose to list on the checkout page.
+export const getVisibleCoupons = () =>
+  getCoupons().filter(coupon => coupon.active && coupon.visible === true);
 
 export const deleteCoupon = (code) => {
   const coupons = getCoupons();

@@ -1685,35 +1685,6 @@ textarea:focus-visible {
   font-size: 14px;
 }
 
-.checkout-qty {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-}
-
-.checkout-qty button {
-  background: #f2f2f2;
-  border: none;
-  padding: 4px 8px;
-  border-radius: 5px;
-  display: inline-flex;
-  align-items: center;
-  color: #333;
-}
-
-.checkout-qty button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.checkout-qty span {
-  min-width: 18px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .checkout-btn {
   display: flex;
   align-items: center;
@@ -2661,6 +2632,174 @@ textarea:focus-visible {
 }
 
 .status-disabled {
+  background: #eeeeee;
+  color: #666;
+}
+
+
+/* ==========================================================
+   CHECKOUT QUANTITY CONTROLS AND SELECTED COUPONS
+   ========================================================== */
+
+.checkout-item {
+  align-items: flex-start;
+}
+
+.checkout-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkout-item-info h6 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.checkout-qty {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  border: 1px solid #e3e3ea;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.checkout-qty button {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: #f5f5f8;
+  color: #171717;
+  font-size: 14px;
+}
+
+.checkout-qty button:hover:not(:disabled) {
+  background: #7568ff;
+  color: white;
+}
+
+.checkout-qty button:disabled {
+  color: #bbb;
+  cursor: not-allowed;
+}
+
+.checkout-qty span {
+  min-width: 34px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.checkout-item-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.checkout-remove {
+  border: none;
+  background: transparent;
+  color: #e53935;
+  font-size: 16px;
+  padding: 2px;
+}
+
+.checkout-remove:hover {
+  color: #b71c1c;
+}
+
+/* Offers the admin chose to show */
+
+.coupon-offers {
+  margin-top: 12px;
+}
+
+.coupon-offer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.coupon-offer button {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border: 1px dashed #7568ff;
+  border-radius: 20px;
+  background: #f6f5ff;
+  color: #5b4bea;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.coupon-offer button:hover {
+  background: #7568ff;
+  color: white;
+}
+
+.coupon-offer small {
+  color: #666;
+}
+
+.coupon-warning {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #fff3df;
+  color: #8a5300;
+  font-size: 13px;
+}
+
+.coupon-warning button {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #c62828;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Admin: "Show on checkout page" tick box */
+
+.coupon-visible-check {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.coupon-visible-check input {
+  width: auto;
+  margin-top: 4px;
+}
+
+.coupon-visible-check span {
+  display: flex;
+  flex-direction: column;
+}
+
+.coupon-visible-check small {
+  color: #888;
+  font-weight: 400;
+}
+
+.status-shown {
+  background: #eeecff;
+  color: #5b4bea;
+}
+
+.status-hidden {
   background: #eeeeee;
   color: #666;
 }

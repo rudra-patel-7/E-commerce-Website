@@ -56,6 +56,18 @@ export const getUserReview = (productId, userId) =>
     review => sameId(review.productId, productId) && sameId(review.userId, userId)
   ) || null;
 
+// Unique even when two reviews are created in the same millisecond.
+const createReviewId = (reviews) => {
+  const existing = new Set(reviews.map(review => review.id));
+  let id;
+
+  do {
+    id = `RV${Date.now()}${Math.floor(Math.random() * 90 + 10)}`;
+  } while (existing.has(id));
+
+  return id;
+};
+
 // One review per customer per product. Saving again edits the old review.
 export const saveReview = ({ productId, user, rating, comment }) => {
 
@@ -89,7 +101,7 @@ export const saveReview = ({ productId, user, rating, comment }) => {
     existing.updatedAt = new Date().toISOString();
   } else {
     reviews.push({
-      id: `RV${Date.now()}`,
+      id: createReviewId(reviews),
       productId,
       userId: user.id,
       userName: user.name,

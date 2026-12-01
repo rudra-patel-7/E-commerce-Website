@@ -8,7 +8,8 @@ import {
   describeCoupon,
   getCouponUses,
   getCoupons,
-  setCouponActive
+  setCouponActive,
+  setCouponVisible
 } from '../data/coupons';
 
 const EMPTY_FORM = {
@@ -16,7 +17,8 @@ const EMPTY_FORM = {
   type: 'percent',
   value: '',
   minOrder: '',
-  maxDiscount: ''
+  maxDiscount: '',
+  visible: false
 };
 
 function AdminCoupons({ onChange }) {
@@ -28,7 +30,9 @@ function AdminCoupons({ onChange }) {
   const coupons = getCoupons();
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+
+    setForm({ ...form, [e.target.name]: value });
   };
 
   const handleAdd = (e) => {
@@ -43,7 +47,11 @@ function AdminCoupons({ onChange }) {
       return;
     }
 
-    setMessage(`Coupon ${form.code.trim().toUpperCase()} created.`);
+    setMessage(
+      `Coupon ${form.code.trim().toUpperCase()} created` +
+      (form.visible ? ' and shown on the checkout page.' : '. It is hidden, customers can use it only by typing the code.')
+    );
+
     setForm(EMPTY_FORM);
     onChange();
   };
@@ -57,6 +65,21 @@ function AdminCoupons({ onChange }) {
     setMessage(
       result.success
         ? `${coupon.code} is now ${coupon.active ? 'disabled' : 'active'}.`
+        : result.message
+    );
+
+    onChange();
+  };
+
+  const handleVisibility = (coupon) => {
+    setError('');
+    setMessage('');
+
+    const result = setCouponVisible(coupon.code, !coupon.visible);
+
+    setMessage(
+      result.success
+        ? `${coupon.code} is now ${coupon.visible ? 'hidden from' : 'shown on'} the checkout page.`
         : result.message
     );
 
@@ -145,6 +168,19 @@ function AdminCoupons({ onChange }) {
             </div>
           )}
 
+          <label className="coupon-visible-check">
+            <input
+              type="checkbox"
+              name="visible"
+              checked={form.visible}
+              onChange={handleChange}
+            />
+            <span>
+              <strong>Show on checkout page</strong>
+              <small>If unticked, the coupon works only when the customer types the code.</small>
+            </span>
+          </label>
+
           <div className="coupon-form-action">
             <button type="submit" className="seller-add-btn">
               + Add Coupon
@@ -178,6 +214,7 @@ function AdminCoupons({ onChange }) {
                   <th>Offer</th>
                   <th>Used</th>
                   <th>Status</th>
+                  <th>On checkout page</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -199,7 +236,18 @@ function AdminCoupons({ onChange }) {
                     </td>
 
                     <td>
+                      <StatusBadge status={coupon.visible ? 'Shown' : 'Hidden'} />
+                    </td>
+
+                    <td>
                       <div className="product-actions">
+
+                        <button
+                          className="edit-product-btn"
+                          onClick={() => handleVisibility(coupon)}
+                        >
+                          {coupon.visible ? 'Hide' : 'Show'}
+                        </button>
 
                         <button
                           className="edit-product-btn"

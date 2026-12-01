@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiLock, FiMinus, FiPlus } from 'react-icons/fi';
+import { FiLock, FiMinus, FiPlus, FiTrash2 } from 'react-icons/fi';
 
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { describeCoupon, getVisibleCoupons, validateCoupon } from '../data/coupons';
 import { calculateShipping, createOrder } from '../data/orders';
-import { CHECKOUT_VISIBLE_COUPONS, computeCouponDiscount, describeCoupon, getCoupons, validateCoupon } from '../data/coupons';
-import { PLACEHOLDER_IMAGE, formatPrice } from '../data/products';
+import { PLACEHOLDER_IMAGE, formatPrice, getProductById } from '../data/products';
 
 function Checkout() {
 
   const { user } = useAuth();
-  const { cart, totalPrice, clearCart, updateQuantity } = useCart();
+  const { cart, totalPrice, updateQuantity, removeFromCart, clearCart } = useCart();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -25,9 +25,9 @@ function Checkout() {
 
   const [error, setError] = useState('');
 
-  // Coupon: the typed code, the applied coupon code and any message about it.
+  // Coupon: the typed code, the code that was applied and any error about it.
   const [couponInput, setCouponInput] = useState('');
-  const [appliedCode, setAppliedCode] = useState(null);
+  const [appliedCode, setAppliedCode] = useState('');
   const [couponError, setCouponError] = useState('');
 
   const handleChange = (e) => {
@@ -77,27 +77,23 @@ function Checkout() {
     );
   }
 
-  // Resolve the applied code against the live subtotal so the summary always
-  // matches what createOrder will actually charge. The cart can change after a
-  // coupon is applied (quantity +/-), so a coupon that stops qualifying is
-  // paused with a notice instead of silently mis-charging.
-  const couponRecord = appliedCode
-    ? getCoupons().find(item => item.code === appliedCode) || null
+  // The coupon is checked again on every render, so it follows the cart:
+  // if the quantity changes and the coupon no longer fits, it stops applying.
+  const couponCheck = appliedCode
+    ? validateCoupon({ code: appliedCode, subtotal: totalPrice, userId: user.id })
     : null;
 
-  const appliedCoupon = couponRecord && couponRecord.active && totalPrice >= couponRecord.minOrder
+  const appliedCoupon = couponCheck && couponCheck.success
     ? {
-        code: couponRecord.code,
-        discount: computeCouponDiscount(couponRecord, totalPrice),
-        freeShipping: couponRecord.type === 'freeship'
+        code: couponCheck.coupon.code,
+        discount: couponCheck.discount,
+        freeShipping: couponCheck.freeShipping
       }
     : null;
 
-  const couponNotice = !appliedCode || appliedCoupon
-    ? ''
-    : !couponRecord || !couponRecord.active
-      ? 'That coupon is no longer available. Please remove it.'
-      : `Coupon ${couponRecord.code} needs an order of at least ₹${couponRecord.minOrder.toLocaleString('en-IN')}. Add ₹${(couponRecord.minOrder - totalPrice).toLocaleString('en-IN')} more to get this discount.`;
+  const couponWarning = couponCheck && !couponCheck.success
+    ? couponCheck.message
+    : '';
 
   const discount = appliedCoupon ? appliedCoupon.discount : 0;
 
@@ -107,10 +103,15 @@ function Checkout() {
 
   const grandTotal = totalPrice - discount + shipping;
 
-  // Only the promoted codes are listed; other active coupons still work when typed.
-  const availableCoupons = getCoupons().filter(
-    coupon => coupon.active && CHECKOUT_VISIBLE_COUPONS.includes(coupon.code)
-  );
+  // Only the coupons the admin chose to show are listed here.
+  const offers = getVisibleCoupons();
+
+  // How many pieces can be bought? Seller products have a stock limit.
+  const getMaxQuantity = (item) => {
+    const product = getProductById(item.id);
+
+    return product && product.stock !== undefined ? product.stock : Infinity;
+  };
 
   const handleApplyCoupon = (code) => {
     const result = validateCoupon({
@@ -120,7 +121,7 @@ function Checkout() {
     });
 
     if (!result.success) {
-      setAppliedCode(null);
+      setAppliedCode('');
       setCouponError(result.message);
       return;
     }
@@ -131,7 +132,7 @@ function Checkout() {
   };
 
   const handleRemoveCoupon = () => {
-    setAppliedCode(null);
+    setAppliedCode('');
     setCouponError('');
   };
 
@@ -287,47 +288,78 @@ function Checkout() {
 
               <h4>Order Summary</h4>
 
-              {cart.map(item => (
+              {cart.map(item => {
 
-                <div className="checkout-item" key={item.id}>
+                const maxQuantity = getMaxQuantity(item);
 
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    onError={handleImageError}
-                  />
+                return (
+                  <div className="checkout-item" key={item.id}>
 
-                  <div className="flex-grow-1">
-                    <h6>{item.name}</h6>
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      onError={handleImageError}
+                    />
 
-                    <div className="checkout-qty">
-                      <button
-                        type="button"
-                        disabled={item.quantity <= 1}
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        aria-label="Decrease quantity"
-                      >
-                        <FiMinus />
-                      </button>
+                    <div className="checkout-item-info">
 
-                      <span>{item.quantity}</span>
+                      <h6>{item.name}</h6>
 
-                      <button
-                        type="button"
-                        disabled={typeof item.stock === 'number' && item.quantity >= item.stock}
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        aria-label="Increase quantity"
-                      >
-                        <FiPlus />
-                      </button>
+                      <small className="text-muted">
+                        {formatPrice(item.price)} each
+                      </small>
+
+                      <div className="checkout-qty">
+
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          disabled={item.quantity <= 1}
+                          aria-label="Decrease quantity"
+                        >
+                          <FiMinus />
+                        </button>
+
+                        <span>{item.quantity}</span>
+
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          disabled={item.quantity >= maxQuantity}
+                          aria-label="Increase quantity"
+                        >
+                          <FiPlus />
+                        </button>
+
+                      </div>
+
+                      {item.quantity >= maxQuantity && (
+                        <small className="stock-low d-block mt-1">
+                          Only {maxQuantity} in stock
+                        </small>
+                      )}
+
                     </div>
+
+                    <div className="checkout-item-side">
+
+                      <strong>{formatPrice(item.price * item.quantity)}</strong>
+
+                      <button
+                        type="button"
+                        className="checkout-remove"
+                        onClick={() => removeFromCart(item.id)}
+                        aria-label={`Remove ${item.name}`}
+                        title="Remove from order"
+                      >
+                        <FiTrash2 />
+                      </button>
+
+                    </div>
+
                   </div>
-
-                  <strong>{formatPrice(item.price * item.quantity)}</strong>
-
-                </div>
-
-              ))}
+                );
+              })}
 
               <hr />
 
@@ -335,11 +367,11 @@ function Checkout() {
 
               <div className="coupon-box">
 
-                {appliedCode ? (
+                {appliedCoupon ? (
 
                   <div className="coupon-applied">
                     <span>
-                      <strong>{appliedCode}</strong> applied
+                      <strong>{appliedCoupon.code}</strong> applied
                     </span>
 
                     <button type="button" onClick={handleRemoveCoupon}>
@@ -350,6 +382,18 @@ function Checkout() {
                 ) : (
 
                   <>
+                    {couponWarning && (
+                      <div className="coupon-warning">
+                        <span>
+                          <strong>{appliedCode}</strong> is not applied: {couponWarning}
+                        </span>
+
+                        <button type="button" onClick={handleRemoveCoupon}>
+                          Remove
+                        </button>
+                      </div>
+                    )}
+
                     <div className="coupon-input-row">
                       <input
                         value={couponInput}
@@ -366,27 +410,33 @@ function Checkout() {
                       </button>
                     </div>
 
-                    {availableCoupons.length > 0 && (
-                      <div className="coupon-chips">
-                        {availableCoupons.map(coupon => (
-                          <button
-                            type="button"
-                            key={coupon.code}
-                            title={describeCoupon(coupon)}
-                            onClick={() => handleApplyCoupon(coupon.code)}
-                          >
-                            {coupon.code}
-                          </button>
+                    {offers.length > 0 && (
+                      <div className="coupon-offers">
+
+                        <small className="text-muted">Available offers</small>
+
+                        {offers.map(offer => (
+                          <div className="coupon-offer" key={offer.code}>
+
+                            <button
+                              type="button"
+                              onClick={() => handleApplyCoupon(offer.code)}
+                            >
+                              {offer.code}
+                            </button>
+
+                            <small>{describeCoupon(offer)}</small>
+
+                          </div>
                         ))}
+
                       </div>
                     )}
                   </>
 
                 )}
 
-                {(couponError || couponNotice) && (
-                  <p className="auth-error mt-2 mb-0">{couponError || couponNotice}</p>
-                )}
+                {couponError && <p className="auth-error mt-2 mb-0">{couponError}</p>}
 
               </div>
 
