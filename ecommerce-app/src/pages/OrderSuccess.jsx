@@ -74,7 +74,7 @@ function OrderSuccess() {
         </p>
 
         <div className="order-success-actions">
-          <Link to="/account" className="btn btn-dark">
+          <Link to="/account?tab=orders" className="btn btn-dark">
             View My Orders
           </Link>
           <Link to="/shop" className="btn btn-outline-dark">

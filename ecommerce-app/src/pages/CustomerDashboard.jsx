@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   FiGrid,
   FiUser,
@@ -14,12 +13,31 @@ import { useAuth } from '../context/AuthContext';
 import CustomerOrders from '../components/CustomerOrders';
 import WishlistContent from '../components/WishlistContent';
 
+// Tab names used in the address, for example /account?tab=orders
+const TABS = {
+  dashboard: 'Dashboard',
+  profile: 'My Profile',
+  orders: 'My Orders',
+  wishlist: 'My Wishlist',
+  settings: 'Settings'
+};
+
 function CustomerDashboard() {
 
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('Dashboard');
+  // The open tab is read from the address, so a link can open any tab directly
+  // and the tab also survives a page refresh.
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const activeTab = TABS[searchParams.get('tab')] || 'Dashboard';
+
+  const setActiveTab = (name) => {
+    const key = Object.keys(TABS).find(item => TABS[item] === name);
+
+    setSearchParams(key && key !== 'dashboard' ? { tab: key } : {});
+  };
 
   if (!user) {
     return (
