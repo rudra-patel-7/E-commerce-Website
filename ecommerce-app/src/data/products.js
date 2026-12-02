@@ -90,7 +90,7 @@ export const demoProducts = [
   },
   {
     id: 7,
-    name: 'Pro Smartphone 128GB',
+    name: 'Pro Smartphone 256GB',
     category: 'Electronics',
     price: 24999,
     oldPrice: 29999,

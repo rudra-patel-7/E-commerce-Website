@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import PageTitle from './components/PageTitle';
+import ToastHost from './components/ToastHost';
 import ScrollToTop from './components/ScrollToTop';
 import RequireRole from './components/RequireRole';
 import Footer from './components/Footer';
@@ -28,16 +29,19 @@ import EditProduct from './pages/EditProduct';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { ToastProvider } from './context/ToastContext';
 
 function App() {
   return (
     <AuthProvider>
       <WishlistProvider>
       <CartProvider>
+        <ToastProvider>
         <BrowserRouter>
 
           <ScrollToTop />
           <PageTitle />
+          <ToastHost />
 
           <Navbar />
 
@@ -62,7 +66,13 @@ function App() {
               path="/account"
               element={<RequireRole role="customer"><CustomerDashboard /></RequireRole>}
             />
-
+            
+            {/* Customer View My Orders */}
+            <Route
+              path='/myorders'
+              element={<RequireRole role="customer"><OrderSuccess /></RequireRole>}
+            />
+            
             {/* Seller */}
             <Route path="/seller/register" element={<SellerRegister />} />
             <Route
@@ -99,6 +109,7 @@ function App() {
           <Footer />
 
         </BrowserRouter>
+        </ToastProvider>
       </CartProvider>
       </WishlistProvider>
     </AuthProvider>

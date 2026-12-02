@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard';
 import ProductReviews from '../components/ProductReviews';
 import { getProductRating } from '../data/reviews';
 import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
 import {
   PLACEHOLDER_IMAGE,
   formatPrice,
@@ -18,6 +19,7 @@ function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { showToast } = useToast();
 
   const [quantity, setQuantity] = useState(1);
 
@@ -65,14 +67,28 @@ function ProductDetails() {
     )
     .slice(0, 4);
 
-  const handleAddToCart = () => {
+  const addSelectedQuantity = () => {
     for (let i = 0; i < quantity; i++) {
       addToCart(product);
     }
   };
 
+  const handleAddToCart = () => {
+    addSelectedQuantity();
+
+    showToast({
+      variant: 'cart',
+      title: 'Added to cart',
+      message: quantity > 1 ? `${product.name} × ${quantity}` : product.name,
+      image: product.image,
+      to: '/cart',
+      linkLabel: 'View cart'
+    });
+  };
+
+  // Buy Now goes straight to the cart, so no message is needed.
   const handleBuyNow = () => {
-    handleAddToCart();
+    addSelectedQuantity();
     navigate('/cart');
   };
 

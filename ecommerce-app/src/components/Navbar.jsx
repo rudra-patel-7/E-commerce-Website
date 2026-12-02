@@ -20,6 +20,8 @@ function Navbar() {
     const { wishlistCount } = useWishlist();
     const navigate = useNavigate();
 
+    const [query, setQuery] = useState('');
+
     const accountLinks = {
         admin: { to: '/admin', label: 'Admin Panel' },
         seller: { to: '/seller/dashboard', label: 'Seller Dashboard' },
@@ -29,8 +31,6 @@ function Navbar() {
     const accountLink = user
         ? accountLinks[user.role] || accountLinks.customer
         : null;
-
-    const [query, setQuery] = useState('');
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -48,16 +48,16 @@ function Navbar() {
                 Free Shipping on Orders Above ₹999
             </div>
 
-            {/* Main Navbar */}
+            {/* Main Header */}
 
-            <nav className="navbar navbar-expand-lg bg-white py-3 border-bottom">
+            <nav className="navbar navbar-expand-lg site-header">
 
                 <div className="container">
 
                     {/* Logo */}
 
-                    <Link className="navbar-brand fw-bold fs-3" to="/">
-                        Shop<span className="text-primary">Ease.</span>
+                    <Link className="navbar-brand fw-bold" to="/">
+                        Shop<span className="brand-dot">Ease.</span>
                     </Link>
 
                     {/* Mobile Toggle */}
@@ -88,20 +88,28 @@ function Navbar() {
 
                             <input
                                 type="text"
-                                placeholder="Search products..."
+                                placeholder="Search for products, categories and more"
                                 value={query}
                                 onChange={e => setQuery(e.target.value)}
                             />
 
+                            <button type="submit" className="search-btn">
+                                Search
+                            </button>
+
                         </form>
 
-                        {/* Navbar Icons */}
+                        {/* Header Icons */}
 
                         <div className="ms-auto d-flex align-items-center gap-4">
 
                             {/* Wishlist */}
 
-                            <Link to="/wishlist" className="cart-icon" title="Wishlist">
+                            <Link
+                                to="/wishlist"
+                                className="cart-icon header-link"
+                                title="Wishlist"
+                            >
 
                                 <FiHeart size={21} />
 
@@ -115,7 +123,11 @@ function Navbar() {
 
                             {/* Shopping Cart */}
 
-                            <Link to="/cart" className="cart-icon" title="Cart">
+                            <Link
+                                to="/cart"
+                                className="cart-icon header-link"
+                                title="Cart"
+                            >
 
                                 <FiShoppingCart size={21} />
 
@@ -125,12 +137,12 @@ function Navbar() {
 
                             </Link>
 
-                            {/* User Login / Logout */}
+                            {/* Login menu, or account links when logged in */}
 
                             {user ? (
-                                <div className="d-flex align-items-center gap-2">
+                                <div className="header-user">
 
-                                    <Link to={accountLink.to}>
+                                    <Link to={accountLink.to} className="header-link">
                                         {accountLink.label}
                                     </Link>
 

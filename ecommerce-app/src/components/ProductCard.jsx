@@ -3,7 +3,9 @@ import { FiHeart, FiShoppingCart } from 'react-icons/fi';
 
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useToast } from '../context/ToastContext';
 import { getProductRating } from '../data/reviews';
+import { FREE_SHIPPING_THRESHOLD } from '../data/orders';
 import {
   PLACEHOLDER_IMAGE,
   formatPrice,
@@ -14,10 +16,14 @@ function ProductCard({ product }) {
 
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const soldOut = isOutOfStock(product);
   const hasDiscount = product.oldPrice && product.oldPrice > product.price;
+  const discountPercent = hasDiscount
+    ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
+    : 0;
   const saved = isInWishlist(product.id);
   const ratingInfo = getProductRating(product);
 
@@ -26,11 +32,37 @@ function ProductCard({ product }) {
     e.currentTarget.src = PLACEHOLDER_IMAGE;
   };
 
+  const handleAddToCart = () => {
+    addToCart(product);
+
+    showToast({
+      variant: 'cart',
+      title: 'Added to cart',
+      message: product.name,
+      image: product.image,
+      to: '/cart',
+      linkLabel: 'View cart'
+    });
+  };
+
   const handleWishlist = () => {
+    const wasSaved = saved;
     const done = toggleWishlist(product.id);
 
     // Not logged in: send the visitor to login first.
-    if (!done) navigate('/login');
+    if (!done) {
+      navigate('/login');
+      return;
+    }
+
+    showToast({
+      variant: 'wishlist',
+      title: wasSaved ? 'Removed from wishlist' : 'Added to wishlist',
+      message: product.name,
+      image: product.image,
+      to: '/wishlist',
+      linkLabel: 'View wishlist'
+    });
   };
 
   return (
@@ -75,8 +107,10 @@ function ProductCard({ product }) {
 
         {ratingInfo && (
           <div className="product-rating">
-            ★ {ratingInfo.rating}
-            {ratingInfo.count > 0 && <span> ({ratingInfo.count})</span>}
+            <span className="rating-chip">{ratingInfo.rating} ★</span>
+            {ratingInfo.count > 0 && (
+              <span className="rating-count">({ratingInfo.count})</span>
+            )}
           </div>
         )}
 
@@ -89,12 +123,19 @@ function ProductCard({ product }) {
         <div className="product-price">
           {formatPrice(product.price)}
           {hasDiscount && <del>{formatPrice(product.oldPrice)}</del>}
+          {hasDiscount && (
+            <span className="discount-percent">{discountPercent}% off</span>
+          )}
         </div>
+
+        {product.price >= FREE_SHIPPING_THRESHOLD && (
+          <small className="free-delivery">Free delivery</small>
+        )}
 
         <button
           className="add-cart-btn"
           disabled={soldOut}
-          onClick={() => addToCart(product)}
+          onClick={handleAddToCart}
         >
           <FiShoppingCart /> {soldOut ? 'Out of Stock' : 'Add to Cart'}
         </button>
