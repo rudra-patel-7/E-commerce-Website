@@ -1,6 +1,8 @@
 // Shared product source for the whole storefront.
 // Demo products live here; seller products come from localStorage.
 
+import { readUsers } from './users';
+
 export const PRODUCTS_KEY = 'shopease-products';
 
 export const CATEGORIES = [
@@ -90,7 +92,7 @@ export const demoProducts = [
   },
   {
     id: 7,
-    name: 'Pro Smartphone 256GB',
+    name: 'Pro Smartphone 128GB',
     category: 'Electronics',
     price: 24999,
     oldPrice: 29999,
@@ -269,7 +271,65 @@ export const getSellerProducts = () => {
   }
 };
 
-export const getAllProducts = () => [...demoProducts, ...getSellerProducts()];
+const slugify = (text) =>
+  String(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+// The address of a store page. Real sellers use their account id, because two
+// sellers can pick the same store name. Demo products use the store name.
+export const getStoreKey = ({ sellerId, seller }) =>
+  sellerId ? `s-${sellerId}` : `d-${slugify(seller || 'store')}`;
+
+export const getAllProducts = () =>
+  [...demoProducts, ...getSellerProducts()].map(product => ({
+    ...product,
+    storeKey: getStoreKey(product)
+  }));
+
+const DEMO_STORE_DESCRIPTIONS = {
+  'Tech World Store': 'Phones, laptops, cameras and everyday gadgets.',
+  'Fashion Hub': 'Watches, sunglasses, bags and stylish accessories.',
+  'Sports Zone': 'Sports gear, shoes and travel essentials.',
+  'Urban Fashion': 'Everyday clothing with a modern city style.',
+  'Sound Studio': 'Speakers and audio gear for music lovers.',
+  'Home Nest': 'Furniture and home essentials for a cosy home.',
+  'Glow Beauty': 'Beauty and fragrance products.'
+};
+
+// Everything the store page needs. Returns null when the store does not exist.
+export const getStoreByKey = (key) => {
+  const products = getAllProducts().filter(product => product.storeKey === key);
+
+  if (String(key).startsWith('s-')) {
+    const sellerId = String(key).slice(2);
+
+    const account = readUsers().find(
+      user => String(user.id) === sellerId && user.role === 'seller'
+    );
+
+    if (!account) return null;
+
+    return {
+      key,
+      name: account.storeName || account.name,
+      description: account.description || '',
+      isDemo: false,
+      products
+    };
+  }
+
+  if (products.length === 0) return null;
+
+  return {
+    key,
+    name: products[0].seller,
+    description: DEMO_STORE_DESCRIPTIONS[products[0].seller] || '',
+    isDemo: true,
+    products
+  };
+};
 
 export const getProductById = (id) =>
   getAllProducts().find(product => String(product.id) === String(id));

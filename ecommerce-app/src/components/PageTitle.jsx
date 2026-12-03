@@ -26,8 +26,8 @@ function PageTitle() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    // Product pages set their own title with the product name.
-    if (pathname.startsWith('/product/')) return;
+    // Product and store pages set their own title.
+    if (pathname.startsWith('/product/') || pathname.startsWith('/store/')) return;
 
     const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 

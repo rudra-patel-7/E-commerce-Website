@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FiPackage } from 'react-icons/fi';
 
 import StatusBadge from './StatusBadge';
+import ProductLink from './ProductLink';
 import {
   ORDER_STATUS,
   cancelOrderItem,
@@ -10,7 +11,7 @@ import {
   getCustomerOrders,
   getOrderStatus
 } from '../data/orders';
-import { PLACEHOLDER_IMAGE, formatPrice } from '../data/products';
+import { PLACEHOLDER_IMAGE, formatPrice, getStoreByKey, getStoreKey } from '../data/products';
 
 function CustomerOrders({ user }) {
 
@@ -67,16 +68,27 @@ function CustomerOrders({ user }) {
 
             <div className="order-item" key={item.id}>
 
-              <img
-                src={item.image}
-                alt={item.name}
-                onError={handleImageError}
-              />
+              <ProductLink productId={item.id}>
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  onError={handleImageError}
+                />
+              </ProductLink>
 
               <div className="order-item-info">
-                <h6>{item.name}</h6>
+                <h6>
+                  <ProductLink productId={item.id}>{item.name}</ProductLink>
+                </h6>
                 <small>
-                  {item.quantity} × {formatPrice(item.price)} · Sold by {item.seller}
+                  {item.quantity} × {formatPrice(item.price)} · Sold by{' '}
+                  {getStoreByKey(getStoreKey(item)) ? (
+                    <Link to={`/store/${getStoreKey(item)}`} className="store-link">
+                      {item.seller}
+                    </Link>
+                  ) : (
+                    item.seller
+                  )}
                 </small>
               </div>
 

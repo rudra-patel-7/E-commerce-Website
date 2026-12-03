@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { FiShoppingCart, FiArrowLeft } from 'react-icons/fi';
 
 import ProductCard from '../components/ProductCard';
+import ZoomImage from '../components/ZoomImage';
 import ProductReviews from '../components/ProductReviews';
 import { getProductRating } from '../data/reviews';
 import { useCart } from '../context/CartContext';
@@ -60,6 +61,14 @@ function ProductDetails() {
   const maxQuantity = hasStockLimit ? product.stock : Infinity;
   const hasDiscount = product.oldPrice && product.oldPrice > product.price;
 
+  // Other products from the same seller.
+  const storeProducts = allProducts
+    .filter(item =>
+      item.storeKey === product.storeKey &&
+      String(item.id) !== String(product.id)
+    )
+    .slice(0, 4);
+
   const relatedProducts = allProducts
     .filter(item =>
       item.category === product.category &&
@@ -111,7 +120,7 @@ function ProductDetails() {
 
         <div className="col-lg-6">
           <div className="details-image">
-            <img
+            <ZoomImage
               src={product.image}
               alt={product.name}
               onError={handleImageError}
@@ -152,7 +161,14 @@ function ProductDetails() {
           </p>
 
           <div className="seller-info">
-            <strong>Sold by:</strong> {product.seller}
+            <strong>Sold by:</strong>{' '}
+            <Link to={`/store/${product.storeKey}`} className="store-link">
+              {product.seller}
+            </Link>
+
+            <Link to={`/store/${product.storeKey}`} className="visit-store">
+              Visit store →
+            </Link>
           </div>
 
           {soldOut && (
@@ -219,6 +235,28 @@ function ProductDetails() {
 
         </div>
       </div>
+
+      {storeProducts.length > 0 && (
+        <section className="related-section">
+
+          <div className="related-head">
+            <h3>More from {product.seller}</h3>
+
+            <Link to={`/store/${product.storeKey}`} className="visit-store">
+              View all →
+            </Link>
+          </div>
+
+          <div className="row g-4">
+            {storeProducts.map(item => (
+              <div className="col-6 col-lg-3" key={item.id}>
+                <ProductCard product={item} />
+              </div>
+            ))}
+          </div>
+
+        </section>
+      )}
 
       <ProductReviews
         key={product.id}

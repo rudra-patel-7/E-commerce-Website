@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { FiTrash2, FiMinus, FiPlus } from 'react-icons/fi';
 import { useCart } from '../context/CartContext';
+import ProductLink from '../components/ProductLink';
 import { calculateShipping } from '../data/orders';
 
 function Cart() {
@@ -41,10 +42,14 @@ function Cart() {
 
               <div className="cart-item" key={item.id}>
 
-                <img src={item.image} alt={item.name} />
+                <ProductLink productId={item.id}>
+                  <img src={item.image} alt={item.name} />
+                </ProductLink>
 
                 <div className="flex-grow-1">
-                  <h6>{item.name}</h6>
+                  <h6>
+                    <ProductLink productId={item.id}>{item.name}</ProductLink>
+                  </h6>
                   <strong>₹{item.price.toLocaleString('en-IN')}</strong>
 
                   <div className="quantity-box">

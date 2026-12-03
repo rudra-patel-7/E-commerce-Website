@@ -27,6 +27,13 @@ function ProductCard({ product }) {
   const saved = isInWishlist(product.id);
   const ratingInfo = getProductRating(product);
 
+  // The whole card opens the product. Buttons and links inside keep their own job.
+  const handleCardClick = (e) => {
+    if (e.target.closest('a, button')) return;
+
+    navigate(`/product/${product.id}`);
+  };
+
   const handleImageError = (e) => {
     e.currentTarget.onerror = null;
     e.currentTarget.src = PLACEHOLDER_IMAGE;
@@ -66,7 +73,7 @@ function ProductCard({ product }) {
   };
 
   return (
-    <div className="product-card">
+    <div className="product-card" onClick={handleCardClick}>
 
       <div className="product-media">
 
@@ -118,7 +125,12 @@ function ProductCard({ product }) {
           <h5>{product.name}</h5>
         </Link>
 
-        <div className="product-seller">Sold by {product.seller}</div>
+        <div className="product-seller">
+          Sold by{' '}
+          <Link to={`/store/${product.storeKey}`} className="store-link">
+            {product.seller}
+          </Link>
+        </div>
 
         <div className="product-price">
           {formatPrice(product.price)}

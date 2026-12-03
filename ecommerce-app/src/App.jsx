@@ -15,6 +15,7 @@ import Wishlist from './pages/Wishlist';
 import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import ProductDetails from './pages/ProductDetails';
+import Store from './pages/Store';
 
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -66,13 +67,7 @@ function App() {
               path="/account"
               element={<RequireRole role="customer"><CustomerDashboard /></RequireRole>}
             />
-            
-            {/* Customer View My Orders */}
-            <Route
-              path='/myorders'
-              element={<RequireRole role="customer"><OrderSuccess /></RequireRole>}
-            />
-            
+
             {/* Seller */}
             <Route path="/seller/register" element={<SellerRegister />} />
             <Route
@@ -90,6 +85,9 @@ function App() {
 
             {/* Product Details */}
             <Route path="/product/:id" element={<ProductDetails />} />
+
+            {/* A seller's store page */}
+            <Route path="/store/:key" element={<Store />} />
 
             {/* Authentication */}
             <Route path="/login" element={<Login role="customer" />} />

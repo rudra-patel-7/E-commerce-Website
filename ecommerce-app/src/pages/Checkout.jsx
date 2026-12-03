@@ -4,6 +4,7 @@ import { FiLock, FiMinus, FiPlus, FiTrash2 } from 'react-icons/fi';
 
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import ProductLink from '../components/ProductLink';
 import { describeCoupon, getVisibleCoupons, validateCoupon } from '../data/coupons';
 import { calculateShipping, createOrder } from '../data/orders';
 import { PLACEHOLDER_IMAGE, formatPrice, getProductById } from '../data/products';
@@ -295,15 +296,19 @@ function Checkout() {
                 return (
                   <div className="checkout-item" key={item.id}>
 
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      onError={handleImageError}
-                    />
+                    <ProductLink productId={item.id} newTab>
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        onError={handleImageError}
+                      />
+                    </ProductLink>
 
                     <div className="checkout-item-info">
 
-                      <h6>{item.name}</h6>
+                      <h6>
+                        <ProductLink productId={item.id} newTab>{item.name}</ProductLink>
+                      </h6>
 
                       <small className="text-muted">
                         {formatPrice(item.price)} each
