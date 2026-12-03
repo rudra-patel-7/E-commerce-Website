@@ -252,6 +252,10 @@ const normalizeSellerProduct = (product) => ({
   name: product.name,
   category: product.category,
   price: Number(product.price),
+  // Original price (MRP) shown crossed out. Ignored unless it is higher than the price.
+  oldPrice: Number(product.oldPrice) > Number(product.price)
+    ? Number(product.oldPrice)
+    : undefined,
   image: product.image,
   description: product.description,
   seller: product.storeName || product.sellerName || 'Marketplace Seller',
@@ -338,6 +342,35 @@ export const getProductById = (id) =>
 export const isOutOfStock = (product) =>
   product.stock !== undefined && product.stock <= 0;
 
+export const getDiscountPercent = (price, oldPrice) =>
+  Number(oldPrice) > Number(price)
+    ? Math.round(((Number(oldPrice) - Number(price)) / Number(oldPrice)) * 100)
+    : 0;
+
+// Checks the selling price and the optional original price (MRP).
+// Returns an error message, or '' when everything is fine.
+export const validatePrices = ({ price, oldPrice }) => {
+  const selling = Number(price);
+
+  if (!Number.isFinite(selling) || selling < 1) {
+    return 'Selling price must be at least ₹1.';
+  }
+
+  if (oldPrice === '' || oldPrice === null || oldPrice === undefined) return '';
+
+  const original = Number(oldPrice);
+
+  if (!Number.isFinite(original) || original <= 0) {
+    return 'Enter a valid original price, or leave it empty.';
+  }
+
+  if (original <= selling) {
+    return 'The original price must be higher than the selling price.';
+  }
+
+  return '';
+};
+
 export const formatPrice = (value) =>
   `₹${Number(value).toLocaleString('en-IN')}`;
 
@@ -359,6 +392,18 @@ export const getOwnedProduct = (productId, sellerId) => {
 // Updates a seller's own product. Only the listed fields can change.
 export const updateSellerProduct = (productId, sellerId, updates) => {
   try {
+    const priceError = validatePrices({
+      price: updates.price,
+      oldPrice: updates.oldPrice
+    });
+
+    if (priceError) return { success: false, message: priceError };
+
+    const hasOldPrice =
+      updates.oldPrice !== '' &&
+      updates.oldPrice !== null &&
+      updates.oldPrice !== undefined;
+
     const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
     let found = false;
 
@@ -375,6 +420,7 @@ export const updateSellerProduct = (productId, sellerId, updates) => {
         ...product,
         name: updates.name,
         price: Number(updates.price),
+        oldPrice: hasOldPrice ? Number(updates.oldPrice) : null,
         category: updates.category,
         stock: Number(updates.stock),
         image: updates.image,

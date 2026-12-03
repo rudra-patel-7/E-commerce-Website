@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import AuthSwitch from '../components/AuthSwitch';
 import PasswordInput from '../components/PasswordInput';
@@ -43,12 +43,16 @@ function Login({ role = 'customer' }) {
 
   const { user, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
   const content = CONTENT[role];
+
+  // Set by the Forgot Password page after a successful reset.
+  const successMessage = location.state && location.state.message;
 
   // Already logged in: go to the right home instead of showing a login form.
   if (user) {
@@ -83,6 +87,8 @@ function Login({ role = 'customer' }) {
         <h2>{content.title}</h2>
         <p>{content.subtitle}</p>
 
+        {successMessage && <p className="orders-message">{successMessage}</p>}
+
         <form onSubmit={handleSubmit}>
 
           <label>Email Address</label>
@@ -102,6 +108,12 @@ function Login({ role = 'customer' }) {
             required
             autoComplete="current-password"
           />
+
+          {role !== 'admin' && (
+            <Link to="/forgot-password" className="forgot-link">
+              Forgot password?
+            </Link>
+          )}
 
           {error && <p className="auth-error">{error}</p>}
 

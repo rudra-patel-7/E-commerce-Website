@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FiArrowLeft, FiPlusCircle } from 'react-icons/fi';
+import DiscountPreview from '../components/DiscountPreview';
+import { validatePrices } from '../data/products';
 
 function AddProduct() {
 
@@ -11,13 +13,13 @@ function AddProduct() {
   const [form, setForm] = useState({
     name: '',
     price: '',
+    oldPrice: '',
     category: '',
     stock: '',
     image: '',
     description: ''
   });
 
-  // eslint-disable-next-line no-unused-vars
   const [error, setError] = useState('');
 
   const handleChange = (e) => {
@@ -35,6 +37,18 @@ function AddProduct() {
       return;
     }
 
+    const priceError = validatePrices({
+      price: form.price,
+      oldPrice: form.oldPrice
+    });
+
+    if (priceError) {
+      setError(priceError);
+      return;
+    }
+
+    setError('');
+
     const products = JSON.parse(
       localStorage.getItem('shopease-products') || '[]'
     );
@@ -46,6 +60,7 @@ function AddProduct() {
       storeName: user.storeName,
       name: form.name.trim(),
       price: Number(form.price),
+      oldPrice: form.oldPrice !== '' ? Number(form.oldPrice) : null,
       category: form.category,
       stock: Number(form.stock),
       image: form.image.trim(),
@@ -103,22 +118,36 @@ function AddProduct() {
           />
 
           <div className="row">
-            <div className="col-md-6">
+            <div className="col-md-4">
 
-              <label>Product Price (₹) *</label>
+              <label>Selling Price (₹) *</label>
               <input
                 type="number"
                 name="price"
                 value={form.price}
                 onChange={handleChange}
-                placeholder="Enter price"
+                placeholder="e.g. 39999"
                 min="1"
                 required
               />
 
             </div>
 
-            <div className="col-md-6">
+            <div className="col-md-4">
+
+              <label>Original Price / MRP (₹)</label>
+              <input
+                type="number"
+                name="oldPrice"
+                value={form.oldPrice}
+                onChange={handleChange}
+                placeholder="e.g. 49999 (optional)"
+                min="1"
+              />
+
+            </div>
+
+            <div className="col-md-4">
 
               <label>Stock Quantity *</label>
               <input
@@ -133,6 +162,8 @@ function AddProduct() {
 
             </div>
           </div>
+
+          <DiscountPreview price={form.price} oldPrice={form.oldPrice} />
 
           <label>Product Category *</label>
           <select

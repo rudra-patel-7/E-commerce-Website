@@ -19,6 +19,7 @@ import Store from './pages/Store';
 
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
 
 import CustomerDashboard from './pages/CustomerDashboard';
 import SellerRegister from './pages/SellerRegister';
@@ -98,6 +99,7 @@ function App() {
               element={<RequireRole role="admin"><AdminDashboard /></RequireRole>}
             />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
             {/* Any other address */}
             <Route path="*" element={<NotFound />} />

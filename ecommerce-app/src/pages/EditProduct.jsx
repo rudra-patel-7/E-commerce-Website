@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { FiArrowLeft, FiEdit } from 'react-icons/fi';
 
+import DiscountPreview from '../components/DiscountPreview';
+
 import { useAuth } from '../context/AuthContext';
 import {
   CATEGORIES,
   getOwnedProduct,
-  updateSellerProduct
+  updateSellerProduct,
+  validatePrices
 } from '../data/products';
 
 function EditProduct() {
@@ -21,6 +24,7 @@ function EditProduct() {
   const [form, setForm] = useState({
     name: product ? product.name : '',
     price: product ? String(product.price) : '',
+    oldPrice: product && product.oldPrice ? String(product.oldPrice) : '',
     category: product ? product.category : '',
     stock: product ? String(product.stock) : '',
     image: product ? product.image : '',
@@ -69,8 +73,13 @@ function EditProduct() {
     const price = Number(form.price);
     const stock = Number(form.stock);
 
-    if (!Number.isFinite(price) || price < 1) {
-      setError('Price must be at least ₹1.');
+    const priceError = validatePrices({
+      price: form.price,
+      oldPrice: form.oldPrice
+    });
+
+    if (priceError) {
+      setError(priceError);
       return;
     }
 
@@ -82,6 +91,7 @@ function EditProduct() {
     const result = updateSellerProduct(product.id, user.id, {
       name: form.name.trim(),
       price,
+      oldPrice: form.oldPrice,
       category: form.category,
       stock,
       image: form.image.trim(),
@@ -129,20 +139,32 @@ function EditProduct() {
 
           <div className="row">
 
-            <div className="col-md-6">
-              <label>Product Price (₹) *</label>
+            <div className="col-md-4">
+              <label>Selling Price (₹) *</label>
               <input
                 type="number"
                 name="price"
                 value={form.price}
                 onChange={handleChange}
-                placeholder="Enter price"
+                placeholder="e.g. 39999"
                 min="1"
                 required
               />
             </div>
 
-            <div className="col-md-6">
+            <div className="col-md-4">
+              <label>Original Price / MRP (₹)</label>
+              <input
+                type="number"
+                name="oldPrice"
+                value={form.oldPrice}
+                onChange={handleChange}
+                placeholder="e.g. 49999 (optional)"
+                min="1"
+              />
+            </div>
+
+            <div className="col-md-4">
               <label>Stock Quantity *</label>
               <input
                 type="number"
@@ -156,6 +178,8 @@ function EditProduct() {
             </div>
 
           </div>
+
+          <DiscountPreview price={form.price} oldPrice={form.oldPrice} />
 
           <label>Product Category *</label>
           <select

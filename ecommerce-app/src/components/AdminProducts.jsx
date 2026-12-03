@@ -3,7 +3,12 @@ import { FiSearch } from 'react-icons/fi';
 
 import StatusBadge from './StatusBadge';
 import { deleteProductAsAdmin } from '../data/admin';
-import { PLACEHOLDER_IMAGE, formatPrice, getAllProducts } from '../data/products';
+import {
+  PLACEHOLDER_IMAGE,
+  formatPrice,
+  getAllProducts,
+  getDiscountPercent
+} from '../data/products';
 
 function AdminProducts({ onChange }) {
 
@@ -86,7 +91,18 @@ function AdminProducts({ onChange }) {
                   </div>
                 </td>
 
-                <td>{formatPrice(product.price)}</td>
+                <td>
+                  {formatPrice(product.price)}
+                  {product.oldPrice > product.price && (
+                    <>
+                      <br />
+                      <small className="text-muted">
+                        <del>{formatPrice(product.oldPrice)}</del>
+                        {' '}· {getDiscountPercent(product.price, product.oldPrice)}% off
+                      </small>
+                    </>
+                  )}
+                </td>
 
                 <td>{product.category}</td>
 

@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import SellerOrders from '../components/SellerOrders';
 import SellerEarnings from '../components/SellerEarnings';
 import { getSellerSummary } from '../data/orders';
-import { formatPrice } from '../data/products';
+import { formatPrice, getDiscountPercent } from '../data/products';
 
 function SellerDashboard() {
 
@@ -287,6 +287,15 @@ function SellerDashboard() {
 
                                                 <td>
                                                     ₹{Number(product.price).toLocaleString('en-IN')}
+                                                    {Number(product.oldPrice) > Number(product.price) && (
+                                                        <>
+                                                            <br />
+                                                            <small className="text-muted">
+                                                                <del>{formatPrice(product.oldPrice)}</del>
+                                                                {' '}· {getDiscountPercent(product.price, product.oldPrice)}% off
+                                                            </small>
+                                                        </>
+                                                    )}
                                                 </td>
 
                                                 <td>{product.category}</td>

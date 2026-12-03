@@ -11,6 +11,7 @@ const TITLES = {
   '/wishlist': `Wishlist | ${SITE}`,
   '/login': `Login | ${SITE}`,
   '/register': `Create Account | ${SITE}`,
+  '/forgot-password': `Forgot Password | ${SITE}`,
   '/account': `My Account | ${SITE}`,
   '/seller/login': `Seller Login | ${SITE}`,
   '/seller/register': `Become a Seller | ${SITE}`,
